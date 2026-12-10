@@ -1,0 +1,19 @@
+.company-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.company-logo__image {
+  display: block;
+  max-height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+.company-logo__placeholder {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+

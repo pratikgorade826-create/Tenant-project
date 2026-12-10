@@ -1,0 +1,38 @@
+.branding-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+}
+
+.branding-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.branding-header__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.branding-header__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.branding-header__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.branding-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+

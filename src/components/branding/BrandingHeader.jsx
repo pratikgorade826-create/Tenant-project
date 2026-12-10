@@ -2,25 +2,49 @@ import React from 'react';
 import CompanyLogo from './CompanyLogo';
 import './BrandingHeader.css';
 
+const DEFAULT_PRIMARY_COLOR = '#2563eb';
+
 /**
- * Reusable branding header component combining the company logo and brand text.
+ * Reusable SaaS branding header displaying the tenant logo, company name,
+ * optional subtitle, and tenant-specific primary color accent.
  */
 export function BrandingHeader({
-  title = 'Brand Name',
+  companyName = '',
+  logoUrl = '',
+  primaryColor = DEFAULT_PRIMARY_COLOR,
   subtitle = '',
-  logoSrc = '',
-  logoAlt = 'Company Logo',
   className = '',
   children,
 }) {
+  const trimmedName = typeof companyName === 'string' ? companyName.trim() : '';
+  const trimmedSubtitle = typeof subtitle === 'string' ? subtitle.trim() : '';
+  const resolvedPrimaryColor =
+    typeof primaryColor === 'string' && primaryColor.trim()
+      ? primaryColor.trim()
+      : DEFAULT_PRIMARY_COLOR;
+
+  const headerStyle = {
+    '--branding-primary-color': resolvedPrimaryColor,
+    '--company-logo-bg': resolvedPrimaryColor,
+  };
+
   return (
-    <header className={`branding-header ${className}`.trim()}>
+    <header
+      className={`branding-header ${className}`.trim()}
+      style={headerStyle}
+    >
       <div className="branding-header__brand">
-        <CompanyLogo src={logoSrc} alt={logoAlt} companyName={title} />
+        <CompanyLogo
+          logoUrl={logoUrl}
+          companyName={trimmedName}
+          size="medium"
+        />
         <div className="branding-header__text">
-          {title && <h1 className="branding-header__title">{title}</h1>}
-          {subtitle && (
-            <p className="branding-header__subtitle">{subtitle}</p>
+          {trimmedName && (
+            <h1 className="branding-header__title">{trimmedName}</h1>
+          )}
+          {trimmedSubtitle && (
+            <p className="branding-header__subtitle">{trimmedSubtitle}</p>
           )}
         </div>
       </div>

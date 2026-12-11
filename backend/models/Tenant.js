@@ -23,7 +23,25 @@ const tenantSchema = new mongoose.Schema({
     dbName: {
         type: String,
         required: true
+    },
+
+    status: {
+        type: String,
+        enum: ["active", "suspended"],
+        default: "active"
+    },
+
+    branding: {
+        primaryColor: {
+            type: String,
+            default: "#2563eb"
+        },
+        logo: {
+            type: String,
+            default: ""
+        }
     }
-});
+
+}, { timestamps: true });
 
 module.exports = mongoose.model("Tenant", tenantSchema);

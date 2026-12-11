@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import './LoginForm.css';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD_LENGTH = 8;
 
 const LOGIN_FIELDS = [
   {
@@ -25,8 +28,44 @@ const LOGIN_FIELDS = [
   },
 ];
 
+function validateField(name, value) {
+  switch (name) {
+    case 'subdomain':
+      return value.trim() ? '' : 'Company subdomain is required.';
+    case 'email': {
+      const trimmed = value.trim();
+      if (!trimmed) {
+        return 'Email is required.';
+      }
+      return EMAIL_REGEX.test(trimmed)
+        ? ''
+        : 'Please enter a valid email address.';
+    }
+    case 'password':
+      if (!value.trim()) {
+        return 'Password is required.';
+      }
+      return value.length >= MIN_PASSWORD_LENGTH
+        ? ''
+        : `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+    default:
+      return '';
+  }
+}
+
+function validateForm(values) {
+  const nextErrors = {};
+  for (const field of LOGIN_FIELDS) {
+    const error = validateField(field.name, values[field.name] ?? '');
+    if (error) {
+      nextErrors[field.name] = error;
+    }
+  }
+  return nextErrors;
+}
+
 /**
- * Reusable controlled login form input section for multi-tenant authentication.
+ * Reusable controlled login form with client-side validation for multi-tenant authentication.
  */
 export function LoginForm({
   initialSubdomain = '',
@@ -40,21 +79,62 @@ export function LoginForm({
     email: '',
     password: '',
   });
+  const [errors, setErrors] = useState({});
 
-  const handleChange = (event) => {
+  const isFormValid = useMemo(
+    () => Object.keys(validateForm(formData)).length === 0,
+    [formData]
+  );
+
+  const handleChange = useCallback((event) => {
     const { name, value } = event.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
-  };
+    setErrors((prev) => {
+      if (!prev[name]) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
+  }, []);
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    if (typeof onSubmit === 'function') {
-      onSubmit(formData);
-    }
-  };
+  const handleBlur = useCallback((event) => {
+    const { name, value } = event.target;
+    const fieldError = validateField(name, value);
+    setErrors((prev) => {
+      if (!fieldError) {
+        if (!prev[name]) {
+          return prev;
+        }
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      }
+      return {
+        ...prev,
+        [name]: fieldError,
+      };
+    });
+  }, []);
+
+  const handleSubmit = useCallback(
+    (event) => {
+      event.preventDefault();
+      const validationErrors = validateForm(formData);
+      if (Object.keys(validationErrors).length > 0) {
+        setErrors(validationErrors);
+        return;
+      }
+      if (typeof onSubmit === 'function') {
+        onSubmit(formData);
+      }
+    },
+    [formData, onSubmit]
+  );
 
   return (
     <form
@@ -65,6 +145,9 @@ export function LoginForm({
       <div className="login-form__fields">
         {LOGIN_FIELDS.map((field) => {
           const fieldId = `${idPrefix}-${field.name}`;
+          const errorId = `${fieldId}-error`;
+          const fieldError = errors[field.name];
+          const hasError = Boolean(fieldError);
 
           return (
             <div key={field.name} className="login-form__field">
@@ -79,14 +162,27 @@ export function LoginForm({
                 autoComplete={field.autoComplete}
                 value={formData[field.name]}
                 onChange={handleChange}
-                className="login-form__input"
+                onBlur={handleBlur}
+                aria-invalid={hasError}
+                aria-describedby={hasError ? errorId : undefined}
+                className={`login-form__input ${hasError ? 'login-form__input--error' : ''
+                  }`.trim()}
               />
+              {hasError && (
+                <p id={errorId} className="login-form__error" role="alert">
+                  {fieldError}
+                </p>
+              )}
             </div>
           );
         })}
       </div>
 
-      <button type="submit" className="login-form__submit">
+      <button
+        type="submit"
+        className="login-form__submit"
+        disabled={!isFormValid}
+      >
         {submitLabel}
       </button>
     </form>

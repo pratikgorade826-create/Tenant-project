@@ -13,12 +13,27 @@ const tenantResolver = async (req, res, next) => {
         }
 
         const tenant = await Tenant.findOne({ subdomain });
+
+        if (!tenant) {
+            return res.status(404).json({
+                success: false,
+                message: `Tenant '${subdomain}' not found`
+            });
+        }
+
+        if (tenant.status === 'suspended') {
+            return res.status(403).json({
+                success: false,
+                message: 'Tenant account is suspended'
+            });
+        }
+
         req.tenant = tenant;
         next();
     } catch (error) {
         return res.status(500).json({
             success: false,
-            message: 'Error resolving tenant from Master Database',
+            message: 'Server error during tenant resolution',
             error: error.message
         });
     }

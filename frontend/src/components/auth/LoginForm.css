@@ -18,6 +18,8 @@
   --login-focus-ring: rgba(37, 99, 235, 0.16);
   --login-error: #dc2626;
   --login-error-ring: rgba(220, 38, 38, 0.16);
+  --login-toggle: #64748b;
+  --login-toggle-hover-bg: rgba(148, 163, 184, 0.14);
 
   display: flex;
   flex-direction: column;
@@ -53,6 +55,13 @@
   color: var(--login-label);
 }
 
+.login-form__input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
 .login-form__input {
   width: 100%;
   padding: 0.6875rem 0.875rem;
@@ -66,6 +75,49 @@
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
+}
+
+.login-form__input--with-toggle {
+  padding-right: 2.75rem;
+}
+
+.login-form__toggle-password {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--login-toggle);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.login-form__toggle-password:hover {
+  color: var(--login-input-text);
+  background-color: var(--login-toggle-hover-bg);
+}
+
+.login-form__toggle-password:focus-visible {
+  outline: none;
+  color: var(--login-accent);
+  box-shadow: 0 0 0 2px var(--login-focus-ring);
+}
+
+.login-form__toggle-icon {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .login-form__input::placeholder {
@@ -148,6 +200,16 @@
   .login-form__input {
     font-size: 1rem;
     padding: 0.625rem 0.75rem;
+  }
+
+  .login-form__input--with-toggle {
+    padding-right: 2.875rem;
+  }
+
+  .login-form__toggle-password {
+    width: 2.25rem;
+    height: 2.25rem;
+    right: 0.375rem;
   }
 
   .login-form__submit {

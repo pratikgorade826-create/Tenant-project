@@ -19,7 +19,13 @@ const seedCompanyA = async () => {
         }
     };
 
-    console.log("Company A data prepared:", companyA);
+    await Tenant.updateOne(
+        { tenantId: companyA.tenantId },
+        { $set: companyA },
+        { upsert: true, runValidators: true }
+    );
+
+    console.log("Seeded Company A");
 };
 
 seedCompanyA();

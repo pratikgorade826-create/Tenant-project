@@ -8,10 +8,36 @@ export function useTenant() {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetchCurrentTenant()
-            .then((data) => setTenant(data))
-            .catch((err) => setError(err.response?.status || 500))
-            .finally(() => setLoading(false));
+        let isMounted = true;
+
+        const loadTenant = async () => {
+            try {
+                const data = await fetchCurrentTenant();
+
+                if (isMounted) {
+                    if (!data) {
+                        setError(404);
+                    } else {
+                        setTenant(data);
+                        setError(null);
+                    }
+                }
+            } catch (err) {
+                if (isMounted) {
+                    setError(err.response?.status || 500);
+                }
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadTenant();
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     return { tenant, loading, error };

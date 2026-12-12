@@ -1,0 +1,27 @@
+const Tenant = require('../models/Tenant');
+const resolveSubdomain = require('../utils/resolveSubdomain');
+
+const tenantResolver = async (req, res, next) => {
+    try {
+        const subdomain = resolveSubdomain(req.headers.host);
+
+        if (!subdomain) {
+            return res.status(400).json({
+                success: false,
+                message: 'No tenant subdomain provided in host header'
+            });
+        }
+
+        const tenant = await Tenant.findOne({ subdomain });
+        req.tenant = tenant;
+        next();
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: 'Error resolving tenant from Master Database',
+            error: error.message
+        });
+    }
+};
+
+module.exports = tenantResolver;

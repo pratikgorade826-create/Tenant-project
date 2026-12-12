@@ -105,11 +105,14 @@ function EyeOffIcon() {
 }
 
 /**
- * Reusable controlled login form with client-side validation for multi-tenant authentication.
+ * Reusable controlled login form wrapped in a centered, responsive card layout
+ * with client-side validation for multi-tenant authentication.
  */
 export function LoginForm({
   initialSubdomain = '',
   onSubmit,
+  title = 'Sign in to your workspace',
+  subtitle = 'Enter your company subdomain and credentials to continue.',
   submitLabel = 'Login',
   idPrefix = 'login',
   className = '',
@@ -182,73 +185,87 @@ export function LoginForm({
   );
 
   return (
-    <form
-      className={`login-form ${className}`.trim()}
-      onSubmit={handleSubmit}
-      noValidate
-    >
-      <div className="login-form__fields">
-        {LOGIN_FIELDS.map((field) => {
-          const fieldId = `${idPrefix}-${field.name}`;
-          const errorId = `${fieldId}-error`;
-          const fieldError = errors[field.name];
-          const hasError = Boolean(fieldError);
-          const isPasswordField = field.name === 'password';
-          const inputType = isPasswordField && showPassword ? 'text' : field.type;
+    <div className={`login-page ${className}`.trim()}>
+      <section className="login-card" aria-labelledby={title ? `${idPrefix}-title` : undefined}>
+        {(title || subtitle) && (
+          <header className="login-card__header">
+            {title && (
+              <h2 id={`${idPrefix}-title`} className="login-card__title">
+                {title}
+              </h2>
+            )}
+            {subtitle && <p className="login-card__subtitle">{subtitle}</p>}
+          </header>
+        )}
 
-          return (
-            <div key={field.name} className="login-form__field">
-              <label htmlFor={fieldId} className="login-form__label">
-                {field.label}
-              </label>
-              <div className="login-form__input-wrapper">
-                <input
-                  id={fieldId}
-                  name={field.name}
-                  type={inputType}
-                  placeholder={field.placeholder}
-                  autoComplete={field.autoComplete}
-                  value={formData[field.name]}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  aria-invalid={hasError}
-                  aria-describedby={hasError ? errorId : undefined}
-                  className={`login-form__input ${
-                    isPasswordField ? 'login-form__input--with-toggle' : ''
-                  } ${hasError ? 'login-form__input--error' : ''}`.trim()}
-                />
-                {isPasswordField && (
-                  <button
-                    type="button"
-                    onClick={togglePasswordVisibility}
-                    className="login-form__toggle-password"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
-                    aria-controls={fieldId}
-                    title={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                  </button>
-                )}
-              </div>
-              {hasError && (
-                <p id={errorId} className="login-form__error" role="alert">
-                  {fieldError}
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </div>
+        <form className="login-form" onSubmit={handleSubmit} noValidate>
+          <div className="login-form__fields">
+            {LOGIN_FIELDS.map((field) => {
+              const fieldId = `${idPrefix}-${field.name}`;
+              const errorId = `${fieldId}-error`;
+              const fieldError = errors[field.name];
+              const hasError = Boolean(fieldError);
+              const isPasswordField = field.name === 'password';
+              const inputType =
+                isPasswordField && showPassword ? 'text' : field.type;
 
-      <button
-        type="submit"
-        className="login-form__submit"
-        disabled={!isFormValid}
-      >
-        {submitLabel}
-      </button>
-    </form>
+              return (
+                <div key={field.name} className="login-form__field">
+                  <label htmlFor={fieldId} className="login-form__label">
+                    {field.label}
+                  </label>
+                  <div className="login-form__input-wrapper">
+                    <input
+                      id={fieldId}
+                      name={field.name}
+                      type={inputType}
+                      placeholder={field.placeholder}
+                      autoComplete={field.autoComplete}
+                      value={formData[field.name]}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      aria-invalid={hasError}
+                      aria-describedby={hasError ? errorId : undefined}
+                      className={`login-form__input ${
+                        isPasswordField ? 'login-form__input--with-toggle' : ''
+                      } ${hasError ? 'login-form__input--error' : ''}`.trim()}
+                    />
+                    {isPasswordField && (
+                      <button
+                        type="button"
+                        onClick={togglePasswordVisibility}
+                        className="login-form__toggle-password"
+                        aria-label={
+                          showPassword ? 'Hide password' : 'Show password'
+                        }
+                        aria-pressed={showPassword}
+                        aria-controls={fieldId}
+                        title={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                      </button>
+                    )}
+                  </div>
+                  {hasError && (
+                    <p id={errorId} className="login-form__error" role="alert">
+                      {fieldError}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <button
+            type="submit"
+            className="login-form__submit"
+            disabled={!isFormValid}
+          >
+            {submitLabel}
+          </button>
+        </form>
+      </section>
+    </div>
   );
 }
 

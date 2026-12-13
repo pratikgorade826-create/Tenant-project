@@ -1,8 +1,8 @@
 .branding-header {
-  --branding-primary-color: #2563eb;
+  --branding-primary-color: var(--primary-color, #2563eb);
   --branding-surface-bg: #ffffff;
   --branding-border-color: #e2e8f0;
-  --branding-title-color: #0f172a;
+  --branding-title-color: var(--primary-color, #2563eb);
   --branding-subtitle-color: #64748b;
 
   display: flex;
@@ -57,6 +57,20 @@
   align-items: center;
   gap: 0.75rem;
   flex-shrink: 0;
+}
+
+.branding-header__actions a {
+  color: var(--branding-primary-color);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.branding-header__actions a:hover {
+  text-decoration: underline;
+}
+
+.branding-header__actions svg {
+  color: var(--branding-primary-color);
 }
 
 @media (max-width: 640px) {

@@ -1,7 +1,7 @@
 .company-logo {
   --company-logo-size: 48px;
   --company-logo-font-size: 1.25rem;
-  --company-logo-bg: #1e293b;
+  --company-logo-bg: var(--primary-color, #2563eb);
   --company-logo-color: #ffffff;
 
   display: inline-flex;

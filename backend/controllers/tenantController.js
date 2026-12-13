@@ -18,3 +18,22 @@ exports.createTenant = async (req, res) => {
         });
     }
 };
+
+// Get all tenants
+exports.getAllTenants = async (req, res) => {
+    try {
+        const tenants = await Tenant.find();
+
+        res.status(200).json({
+            success: true,
+            message: 'Tenants fetched successfully',
+            tenants
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};

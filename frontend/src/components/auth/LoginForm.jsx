@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useBranding } from '../../context/BrandingContext';
 import './LoginForm.css';
+import '../../styles/responsive.css';
 
 const DEFAULT_PRIMARY_COLOR = '#2563eb';
 
@@ -256,9 +257,8 @@ export function LoginForm({
                       onBlur={handleBlur}
                       aria-invalid={hasError}
                       aria-describedby={hasError ? errorId : undefined}
-                      className={`login-form__input ${
-                        isPasswordField ? 'login-form__input--with-toggle' : ''
-                      } ${hasError ? 'login-form__input--error' : ''}`.trim()}
+                      className={`login-form__input ${isPasswordField ? 'login-form__input--with-toggle' : ''
+                        } ${hasError ? 'login-form__input--error' : ''}`.trim()}
                     />
                     {isPasswordField && (
                       <button

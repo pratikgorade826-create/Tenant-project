@@ -10,21 +10,19 @@ const DEFAULT_PRIMARY_COLOR = '#2563eb';
 export function BrandingHeader({
   companyName = '',
   logoUrl = '',
-  primaryColor = DEFAULT_PRIMARY_COLOR,
+  primaryColor,
   subtitle = '',
   className = '',
   children,
 }) {
   const trimmedName = typeof companyName === 'string' ? companyName.trim() : '';
   const trimmedSubtitle = typeof subtitle === 'string' ? subtitle.trim() : '';
-  const resolvedPrimaryColor =
-    typeof primaryColor === 'string' && primaryColor.trim()
-      ? primaryColor.trim()
-      : DEFAULT_PRIMARY_COLOR;
+  const hasPrimaryColorProp =
+    typeof primaryColor === 'string' && primaryColor.trim().length > 0;
 
   const headerStyle = {
-    '--branding-primary-color': resolvedPrimaryColor,
-    '--company-logo-bg': resolvedPrimaryColor,
+    ...(hasPrimaryColorProp ? { '--primary-color': primaryColor.trim() } : {}),
+    '--company-logo-bg': `var(--primary-color, ${DEFAULT_PRIMARY_COLOR})`,
   };
 
   return (

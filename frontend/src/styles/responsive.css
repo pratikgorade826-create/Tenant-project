@@ -1,0 +1,250 @@
+/* Global overflow guard and base responsive safety */
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.login-page {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+.login-card {
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.login-card__company-title,
+.login-card__title,
+.login-card__subtitle,
+.login-form__label,
+.login-form__error {
+  overflow-wrap: anywhere;
+}
+
+.login-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+}
+
+.login-form__fields,
+.login-form__field,
+.login-form__input-wrapper {
+  min-width: 0;
+}
+
+.login-form__input {
+  min-height: 44px;
+}
+
+.login-form__submit {
+  min-height: 46px;
+}
+
+/* Desktop: 1200px+ */
+@media (min-width: 1200px) {
+  .login-page {
+    padding: 3.5rem 2rem;
+  }
+
+  .login-card {
+    max-width: 460px;
+    padding: 2.5rem;
+    border-radius: 16px;
+  }
+
+  .login-card__header {
+    margin-bottom: 2rem;
+  }
+
+  .login-card__title {
+    font-size: 1.5625rem;
+  }
+
+  .login-card__subtitle {
+    font-size: 0.9375rem;
+  }
+
+  .login-form {
+    gap: 1.5rem;
+  }
+
+  .login-form__fields {
+    gap: 1.25rem;
+  }
+}
+
+/* Laptop: 992px – 1199px */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .login-page {
+    padding: 2.75rem 1.75rem;
+  }
+
+  .login-card {
+    max-width: 440px;
+    padding: 2.25rem;
+    border-radius: 16px;
+  }
+
+  .login-card__header {
+    margin-bottom: 1.75rem;
+  }
+
+  .login-card__title {
+    font-size: 1.4375rem;
+  }
+
+  .login-card__subtitle {
+    font-size: 0.9375rem;
+  }
+}
+
+/* Tablet: 768px – 991px */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .login-page {
+    padding: 2rem 1.5rem;
+  }
+
+  .login-card {
+    max-width: 420px;
+    padding: 2rem 1.75rem;
+    border-radius: 14px;
+  }
+
+  .login-card__header {
+    margin-bottom: 1.5rem;
+  }
+
+  .login-card__title {
+    font-size: 1.375rem;
+  }
+
+  .login-card__subtitle {
+    font-size: 0.875rem;
+  }
+
+  .login-form {
+    gap: 1.375rem;
+  }
+
+  .login-form__fields {
+    gap: 1rem;
+  }
+
+  .login-form__input {
+    min-height: 46px;
+    padding: 0.6875rem 0.875rem;
+  }
+
+  .login-form__input--with-toggle {
+    padding-right: 2.875rem;
+  }
+
+  .login-form__submit {
+    min-height: 46px;
+  }
+}
+
+/* Mobile: below 768px */
+@media (max-width: 767.98px) {
+  .login-page {
+    padding: 1.25rem 1rem;
+  }
+
+  .login-card {
+    max-width: min(100%, 420px);
+    padding: 1.5rem 1.25rem;
+    border-radius: 12px;
+  }
+
+  .login-card__header {
+    gap: 0.3125rem;
+    margin-bottom: 1.375rem;
+  }
+
+  .login-card__company-title {
+    font-size: 0.8125rem;
+  }
+
+  .login-card__title {
+    font-size: 1.25rem;
+  }
+
+  .login-card__subtitle {
+    font-size: 0.875rem;
+  }
+
+  .login-form {
+    gap: 1.25rem;
+  }
+
+  .login-form__fields {
+    gap: 1rem;
+  }
+
+  .login-form__label {
+    font-size: 0.875rem;
+  }
+
+  .login-form__input {
+    min-height: 46px;
+    padding: 0.6875rem 0.875rem;
+    font-size: 1rem;
+  }
+
+  .login-form__input--with-toggle {
+    padding-right: 3rem;
+  }
+
+  .login-form__toggle-password {
+    width: 2.5rem;
+    height: 2.5rem;
+    right: 0.25rem;
+  }
+
+  .login-form__submit {
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+
+  .login-form__footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+
+  .login-form__link,
+  .login-card a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+}
+
+/* Compact small phones: below 375px */
+@media (max-width: 374.98px) {
+  .login-page {
+    padding: 1rem 0.75rem;
+  }
+
+  .login-card {
+    padding: 1.25rem 1rem;
+    border-radius: 10px;
+  }
+
+  .login-card__title {
+    font-size: 1.125rem;
+  }
+}
+

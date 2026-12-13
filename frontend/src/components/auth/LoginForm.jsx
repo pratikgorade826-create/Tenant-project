@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useBranding } from '../../context/BrandingContext';
 import './LoginForm.css';
+import '../../styles/responsive.css';
+
+const DEFAULT_PRIMARY_COLOR = '#2563eb';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
@@ -106,17 +110,23 @@ function EyeOffIcon() {
 
 /**
  * Reusable controlled login form wrapped in a centered, responsive card layout
- * with client-side validation for multi-tenant authentication.
+ * with client-side validation and dynamic primaryColor branding for multi-tenant authentication.
  */
 export function LoginForm({
   initialSubdomain = '',
   onSubmit,
+  primaryColor,
+  companyName,
   title = 'Sign in to your workspace',
   subtitle = 'Enter your company subdomain and credentials to continue.',
   submitLabel = 'Login',
+  forgotPasswordHref = '',
+  forgotPasswordLabel = 'Forgot password?',
   idPrefix = 'login',
   className = '',
+  children,
 }) {
+  const branding = useBranding();
   const [formData, setFormData] = useState({
     subdomain: initialSubdomain,
     email: '',
@@ -124,6 +134,21 @@ export function LoginForm({
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+
+  const resolvedPrimaryColor =
+    (typeof primaryColor === 'string' && primaryColor.trim()) ||
+    (typeof branding?.primaryColor === 'string' &&
+      branding.primaryColor.trim()) ||
+    DEFAULT_PRIMARY_COLOR;
+
+  const resolvedCompanyName =
+    typeof companyName === 'string' && companyName.trim()
+      ? companyName.trim()
+      : branding?.companyName || '';
+
+  const themeStyle = {
+    '--primary-color': resolvedPrimaryColor,
+  };
 
   const isFormValid = useMemo(
     () => Object.keys(validateForm(formData)).length === 0,
@@ -185,10 +210,16 @@ export function LoginForm({
   );
 
   return (
-    <div className={`login-page ${className}`.trim()}>
-      <section className="login-card" aria-labelledby={title ? `${idPrefix}-title` : undefined}>
-        {(title || subtitle) && (
+    <div className={`login-page ${className}`.trim()} style={themeStyle}>
+      <section
+        className="login-card"
+        aria-labelledby={title ? `${idPrefix}-title` : undefined}
+      >
+        {(resolvedCompanyName || title || subtitle) && (
           <header className="login-card__header">
+            {resolvedCompanyName && (
+              <p className="login-card__company-title">{resolvedCompanyName}</p>
+            )}
             {title && (
               <h2 id={`${idPrefix}-title`} className="login-card__title">
                 {title}
@@ -226,9 +257,8 @@ export function LoginForm({
                       onBlur={handleBlur}
                       aria-invalid={hasError}
                       aria-describedby={hasError ? errorId : undefined}
-                      className={`login-form__input ${
-                        isPasswordField ? 'login-form__input--with-toggle' : ''
-                      } ${hasError ? 'login-form__input--error' : ''}`.trim()}
+                      className={`login-form__input ${isPasswordField ? 'login-form__input--with-toggle' : ''
+                        } ${hasError ? 'login-form__input--error' : ''}`.trim()}
                     />
                     {isPasswordField && (
                       <button
@@ -263,6 +293,17 @@ export function LoginForm({
           >
             {submitLabel}
           </button>
+
+          {(forgotPasswordHref || children) && (
+            <div className="login-form__footer">
+              {forgotPasswordHref && (
+                <a href={forgotPasswordHref} className="login-form__link">
+                  {forgotPasswordLabel}
+                </a>
+              )}
+              {children}
+            </div>
+          )}
         </form>
       </section>
     </div>

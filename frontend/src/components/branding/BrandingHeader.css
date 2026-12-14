@@ -63,14 +63,32 @@
   color: var(--branding-primary-color);
   font-weight: 500;
   text-decoration: none;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  transition:
+    color 220ms ease,
+    opacity 220ms ease,
+    box-shadow 220ms ease;
 }
 
 .branding-header__actions a:hover {
+  opacity: 0.85;
   text-decoration: underline;
+}
+
+.branding-header__actions a:focus-visible,
+.branding-header__actions button:focus-visible,
+.branding-header__actions [tabindex]:focus-visible {
+  outline: 2px solid var(--branding-primary-color);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .branding-header__actions svg {
   color: var(--branding-primary-color);
+  transition:
+    color 220ms ease,
+    transform 220ms ease;
 }
 
 @media (max-width: 640px) {

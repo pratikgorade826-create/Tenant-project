@@ -3,7 +3,10 @@ const resolveSubdomain = require('../utils/resolveSubdomain');
 
 const tenantResolver = async (req, res, next) => {
     try {
-        const subdomain = resolveSubdomain(req.headers.host);
+        const rawHost = req.headers.host;
+        const subdomain = resolveSubdomain(rawHost);
+
+        console.log(`[TenantResolver] Host: ${rawHost || 'none'} -> Subdomain: ${subdomain || 'null'}`);
 
         if (!subdomain) {
             return res.status(400).json({

@@ -24,3 +24,16 @@ the MONGO_URI variable in the .env file.
 Example:
 
 MONGO_URI=mongodb://127.0.0.1:27017/tenantos_master
+
+## Database Seeding
+
+To insert the initial tenant records:
+
+1. Navigate to the backend folder.
+2. Install dependencies using npm install.
+3. Configure the .env file.
+4. Run:
+
+node seed.js
+
+This executes the tenant seed script.

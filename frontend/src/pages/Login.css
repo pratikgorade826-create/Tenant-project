@@ -1,0 +1,41 @@
+.login-layout,
+.login-layout *,
+.login-layout *::before,
+.login-layout *::after {
+  box-sizing: border-box;
+}
+
+.login-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100svh;
+  background-color: #f8fafc;
+  overflow-x: hidden;
+}
+
+.login-layout__header {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.login-layout__main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.login-layout__main .login-page {
+  background-color: transparent;
+}
+
+@media (max-width: 767.98px) {
+  .login-layout {
+    min-height: 100dvh;
+  }
+}
+

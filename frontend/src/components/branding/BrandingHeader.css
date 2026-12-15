@@ -1,5 +1,17 @@
 .branding-header {
   --branding-primary-color: var(--primary-color, #2563eb);
+  --branding-primary-hover: #1d4ed8;
+  --branding-primary-hover: color-mix(
+    in srgb,
+    var(--branding-primary-color) 84%,
+    #000000
+  );
+  --branding-primary-ring: rgba(37, 99, 235, 0.2);
+  --branding-primary-ring: color-mix(
+    in srgb,
+    var(--branding-primary-color) 20%,
+    transparent
+  );
   --branding-surface-bg: #ffffff;
   --branding-border-color: #e2e8f0;
   --branding-title-color: var(--primary-color, #2563eb);
@@ -72,7 +84,7 @@
 }
 
 .branding-header__actions a:hover {
-  opacity: 0.85;
+  color: var(--branding-primary-hover);
   text-decoration: underline;
 }
 
@@ -82,6 +94,7 @@
   outline: 2px solid var(--branding-primary-color);
   outline-offset: 3px;
   border-radius: 4px;
+  box-shadow: 0 0 0 4px var(--branding-primary-ring);
 }
 
 .branding-header__actions svg {
@@ -89,6 +102,11 @@
   transition:
     color 220ms ease,
     transform 220ms ease;
+}
+
+.branding-header__actions a:hover svg,
+.branding-header__actions button:hover svg {
+  color: var(--branding-primary-hover);
 }
 
 @media (max-width: 640px) {

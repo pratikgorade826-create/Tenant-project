@@ -2,6 +2,18 @@ import CompanyLogo from './CompanyLogo';
 import './BrandingHeader.css';
 
 const DEFAULT_PRIMARY_COLOR = '#2563eb';
+const THEME_PRESETS = {
+  blue: '#2563eb',
+  green: '#15803d',
+};
+
+function resolveThemeColor(color) {
+  if (typeof color === 'string' && color.trim()) {
+    const normalized = color.trim();
+    return THEME_PRESETS[normalized.toLowerCase()] || normalized;
+  }
+  return '';
+}
 
 /**
  * Reusable SaaS branding header displaying the tenant logo, company name,
@@ -17,11 +29,10 @@ export function BrandingHeader({
 }) {
   const trimmedName = typeof companyName === 'string' ? companyName.trim() : '';
   const trimmedSubtitle = typeof subtitle === 'string' ? subtitle.trim() : '';
-  const hasPrimaryColorProp =
-    typeof primaryColor === 'string' && primaryColor.trim().length > 0;
+  const resolvedColorProp = resolveThemeColor(primaryColor);
 
   const headerStyle = {
-    ...(hasPrimaryColorProp ? { '--primary-color': primaryColor.trim() } : {}),
+    ...(resolvedColorProp ? { '--primary-color': resolvedColorProp } : {}),
     '--company-logo-bg': `var(--primary-color, ${DEFAULT_PRIMARY_COLOR})`,
   };
 

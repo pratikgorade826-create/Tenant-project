@@ -4,6 +4,21 @@ import { BrandingProvider } from '../context/BrandingContext';
 import './Login.css';
 
 const DEFAULT_PRIMARY_COLOR = '#2563eb';
+const THEME_PRESETS = {
+  blue: '#2563eb',
+  green: '#15803d',
+};
+
+function resolveThemeColor(primaryColor, theme) {
+  if (typeof primaryColor === 'string' && primaryColor.trim()) {
+    const normalized = primaryColor.trim();
+    return THEME_PRESETS[normalized.toLowerCase()] || normalized;
+  }
+  if (typeof theme === 'string' && theme.trim()) {
+    return THEME_PRESETS[theme.trim().toLowerCase()] || DEFAULT_PRIMARY_COLOR;
+  }
+  return DEFAULT_PRIMARY_COLOR;
+}
 
 /**
  * Multi-tenant login page combining BrandingHeader at the top and a centered LoginForm.
@@ -11,7 +26,8 @@ const DEFAULT_PRIMARY_COLOR = '#2563eb';
 export function Login({
   companyName = 'Acme Corp',
   logoUrl = '',
-  primaryColor = DEFAULT_PRIMARY_COLOR,
+  theme = 'blue',
+  primaryColor,
   subtitle = 'Enterprise Workspace Portal',
   initialSubdomain = '',
   formTitle = 'Sign in to your workspace',
@@ -22,13 +38,11 @@ export function Login({
   headerActions,
   className = '',
 }) {
-  const resolvedPrimaryColor =
-    typeof primaryColor === 'string' && primaryColor.trim()
-      ? primaryColor.trim()
-      : DEFAULT_PRIMARY_COLOR;
+  const resolvedPrimaryColor = resolveThemeColor(primaryColor, theme);
 
   return (
     <BrandingProvider
+      theme={theme}
       primaryColor={resolvedPrimaryColor}
       companyName={companyName}
       logoUrl={logoUrl}

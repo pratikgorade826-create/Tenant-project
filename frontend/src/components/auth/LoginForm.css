@@ -8,9 +8,11 @@
 .login-page {
   --primary-color: #2563eb;
   --primary-color-hover: #1d4ed8;
-  --primary-color-hover: color-mix(in srgb, var(--primary-color) 86%, #000000);
-  --primary-color-ring: rgba(37, 99, 235, 0.16);
-  --primary-color-ring: color-mix(in srgb, var(--primary-color) 18%, transparent);
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 84%, #000000);
+  --primary-color-ring: rgba(37, 99, 235, 0.2);
+  --primary-color-ring: color-mix(in srgb, var(--primary-color) 20%, transparent);
+  --primary-color-tint: rgba(37, 99, 235, 0.1);
+  --primary-color-tint: color-mix(in srgb, var(--primary-color) 10%, transparent);
 
   --login-page-bg: #f8fafc;
   --login-bg: #ffffff;
@@ -162,7 +164,7 @@
 
 .login-form__toggle-password:hover {
   color: var(--primary-color);
-  background-color: var(--login-toggle-hover-bg);
+  background-color: var(--primary-color-tint);
   transform: translateY(-50%) scale(1.06);
 }
 
@@ -178,7 +180,7 @@
   outline: 2px solid var(--primary-color);
   outline-offset: 1px;
   color: var(--primary-color);
-  background-color: var(--login-toggle-hover-bg);
+  background-color: var(--primary-color-tint);
   box-shadow: 0 0 0 3px var(--primary-color-ring);
 }
 
@@ -194,6 +196,7 @@
 
 .login-form__input:hover {
   border-color: #94a3b8;
+  border-color: color-mix(in srgb, var(--primary-color) 42%, #cbd5e1);
 }
 
 .login-form__input:focus,
@@ -261,9 +264,9 @@
 }
 
 .login-form__submit:disabled {
-  background-color: #94a3b8;
+  background-color: #64748b;
   cursor: not-allowed;
-  opacity: 0.7;
+  opacity: 0.85;
   transform: none;
   box-shadow: none;
 }

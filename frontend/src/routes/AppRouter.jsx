@@ -14,7 +14,7 @@ export default function AppRouter() {
     }
 
     if (error || !tenant) {
-        return <TenantNotFound />;
+        return <TenantNotFound status={error} />;
     }
 
     return (

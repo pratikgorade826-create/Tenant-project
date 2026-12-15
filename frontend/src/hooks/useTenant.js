@@ -24,7 +24,13 @@ export function useTenant() {
                 }
             } catch (err) {
                 if (isMounted) {
-                    setError(err.response?.status || 500);
+                    if (err.response?.status) {
+                        setError(err.response.status);
+                    } else if (err.code === 'ECONNABORTED' || err.message?.toLowerCase().includes('timeout')) {
+                        setError(408);
+                    } else {
+                        setError(503);
+                    }
                 }
             } finally {
                 if (isMounted) {

@@ -1,0 +1,216 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Tenant = require('../models/Tenant');
+const { getAllTenants } = require('../controllers/tenantController');
+
+const SAMPLE_TENANTS = [
+    {
+        tenantId: 'T001',
+        companyName: 'ABC Ltd.',
+        subdomain: 'company-a',
+        dbName: 'tenant_a_db',
+        status: 'active'
+    },
+    {
+        tenantId: 'T002',
+        companyName: 'XYZ Pvt. Ltd.',
+        subdomain: 'company-b',
+        dbName: 'tenant_b_db',
+        status: 'suspended'
+    }
+];
+
+function createMockResponse() {
+    return {
+        statusCode: null,
+        body: null,
+        status(code) {
+            this.statusCode = code;
+            return this;
+        },
+        json(payload) {
+            this.body = payload;
+            return this;
+        }
+    };
+}
+
+function filterSampleTenants(filter) {
+    return SAMPLE_TENANTS.filter((tenant) => {
+        if (filter.status && tenant.status !== filter.status) {
+            return false;
+        }
+        if (Array.isArray(filter.$or)) {
+            return filter.$or.some((clause) =>
+                Object.entries(clause).some(([key, regex]) => regex.test(tenant[key]))
+            );
+        }
+        return true;
+    });
+}
+
+async function withMockedFind(mockFind, fn) {
+    const originalFind = Tenant.find;
+    Tenant.find = mockFind;
+    try {
+        await fn();
+    } finally {
+        Tenant.find = originalFind;
+    }
+}
+
+test('GET all tenants without filters', async () => {
+    let capturedFilter;
+    await withMockedFind(
+        async (filter) => {
+            capturedFilter = filter;
+            return filterSampleTenants(filter);
+        },
+        async () => {
+            const res = createMockResponse();
+            await getAllTenants({ query: {} }, res);
+
+            assert.deepEqual(capturedFilter, {});
+            assert.equal(res.statusCode, 200);
+            assert.deepEqual(res.body, {
+                success: true,
+                message: 'Tenants fetched successfully',
+                tenants: SAMPLE_TENANTS
+            });
+        }
+    );
+});
+
+test('GET tenants with status=active', async () => {
+    let capturedFilter;
+    await withMockedFind(
+        async (filter) => {
+            capturedFilter = filter;
+            return filterSampleTenants(filter);
+        },
+        async () => {
+            const res = createMockResponse();
+            await getAllTenants({ query: { status: 'active' } }, res);
+
+            assert.deepEqual(capturedFilter, { status: 'active' });
+            assert.equal(res.statusCode, 200);
+            assert.deepEqual(res.body.tenants, [SAMPLE_TENANTS[0]]);
+        }
+    );
+});
+
+test('GET tenants with status=suspended', async () => {
+    let capturedFilter;
+    await withMockedFind(
+        async (filter) => {
+            capturedFilter = filter;
+            return filterSampleTenants(filter);
+        },
+        async () => {
+            const res = createMockResponse();
+            await getAllTenants({ query: { status: 'suspended' } }, res);
+
+            assert.deepEqual(capturedFilter, { status: 'suspended' });
+            assert.equal(res.statusCode, 200);
+            assert.deepEqual(res.body.tenants, [SAMPLE_TENANTS[1]]);
+        }
+    );
+});
+
+test('Invalid status returns HTTP 400', async () => {
+    let findCalled = false;
+    await withMockedFind(
+        async () => {
+            findCalled = true;
+            return [];
+        },
+        async () => {
+            const res = createMockResponse();
+            await getAllTenants({ query: { status: 'pending' } }, res);
+
+            assert.equal(findCalled, false);
+            assert.equal(res.statusCode, 400);
+            assert.deepEqual(res.body, {
+                success: false,
+                message: 'Invalid status filter. Allowed values are active and suspended'
+            });
+        }
+    );
+});
+
+test('Search by company name', async () => {
+    let capturedFilter;
+    await withMockedFind(
+        async (filter) => {
+            capturedFilter = filter;
+            return filterSampleTenants(filter);
+        },
+        async () => {
+            const res = createMockResponse();
+            await getAllTenants({ query: { search: 'abc' } }, res);
+
+            assert.equal(res.statusCode, 200);
+            assert.equal(Array.isArray(capturedFilter.$or), true);
+            assert.deepEqual(res.body.tenants, [SAMPLE_TENANTS[0]]);
+
+            // Verify special regex characters in search are escaped safely
+            const specialRes = createMockResponse();
+            await getAllTenants({ query: { search: 'ABC.' } }, specialRes);
+            assert.equal(specialRes.statusCode, 200);
+            assert.deepEqual(specialRes.body.tenants, []);
+        }
+    );
+});
+
+test('Search by subdomain', async () => {
+    await withMockedFind(
+        async (filter) => filterSampleTenants(filter),
+        async () => {
+            const res = createMockResponse();
+            await getAllTenants({ query: { search: 'company-b' } }, res);
+
+            assert.equal(res.statusCode, 200);
+            assert.deepEqual(res.body.tenants, [SAMPLE_TENANTS[1]]);
+        }
+    );
+});
+
+test('Search combined with status', async () => {
+    let capturedFilter;
+    await withMockedFind(
+        async (filter) => {
+            capturedFilter = filter;
+            return filterSampleTenants(filter);
+        },
+        async () => {
+            const res = createMockResponse();
+            await getAllTenants(
+                { query: { status: 'active', search: 'ABC' } },
+                res
+            );
+
+            assert.equal(capturedFilter.status, 'active');
+            assert.equal(Array.isArray(capturedFilter.$or), true);
+            assert.equal(res.statusCode, 200);
+            assert.deepEqual(res.body.tenants, [SAMPLE_TENANTS[0]]);
+        }
+    );
+});
+
+test('Database error returns HTTP 500', async () => {
+    await withMockedFind(
+        async () => {
+            throw new Error('Database failure');
+        },
+        async () => {
+            const res = createMockResponse();
+            await getAllTenants({ query: {} }, res);
+
+            assert.equal(res.statusCode, 500);
+            assert.deepEqual(res.body, {
+                success: false,
+                message: 'Database failure'
+            });
+        }
+    );
+});

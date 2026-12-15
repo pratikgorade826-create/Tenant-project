@@ -32,7 +32,33 @@ exports.createTenant = async (req, res) => {
 // Get all tenants
 exports.getAllTenants = async (req, res) => {
     try {
-        const tenants = await Tenant.find();
+        const { status, search } = req.query || {};
+        const filter = {};
+
+        if (status !== undefined) {
+            if (!['active', 'suspended'].includes(status)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid status filter. Allowed values are active and suspended'
+                });
+            }
+
+            filter.status = status;
+        }
+
+        if (typeof search === 'string' && search.trim()) {
+            const escapedSearch = search
+                .trim()
+                .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const searchRegex = new RegExp(escapedSearch, 'i');
+
+            filter.$or = [
+                { companyName: searchRegex },
+                { subdomain: searchRegex }
+            ];
+        }
+
+        const tenants = await Tenant.find(filter);
 
         res.status(200).json({
             success: true,

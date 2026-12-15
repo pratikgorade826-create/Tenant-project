@@ -1,9 +1,6 @@
 node_modules/
+dist/
 .env
-<<<<<<<<< Temporary merge branch 1
-.DS_Store
-=========
 backend/.env
 .DS_Store
 npm-debug.log*
->>>>>>>>> Temporary merge branch 2

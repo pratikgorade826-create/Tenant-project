@@ -1,0 +1,10 @@
+{
+  "name": "tenant-project",
+  "private": true,
+  "scripts": {
+    "dev": "node ./frontend/node_modules/vite/bin/vite.js frontend",
+    "build": "node ./frontend/node_modules/vite/bin/vite.js build frontend",
+    "lint": "node ./frontend/node_modules/eslint/bin/eslint.js -c ./frontend/eslint.config.js ./frontend/src ./frontend/eslint.config.js ./frontend/vite.config.js",
+    "preview": "node ./frontend/node_modules/vite/bin/vite.js preview frontend"
+  }
+}

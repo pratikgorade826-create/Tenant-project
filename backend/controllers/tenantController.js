@@ -13,9 +13,12 @@ exports.createTenant = async (req, res) => {
 
     } catch (error) {
         if (error.code === 11000) {
+            const duplicateField = Object.keys(error.keyPattern || {})[0];
+
             return res.status(409).json({
                 success: false,
-                message: 'Tenant with this subdomain or tenant ID already exists'
+                message: `A tenant with this ${duplicateField || 'unique field'} already exists`,
+                field: duplicateField || null
             });
         }
 

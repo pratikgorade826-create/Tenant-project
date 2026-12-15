@@ -1,10 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Tenant = require('../models/Tenant');
-<<<<<<< HEAD
-const { createTenant } = require('../controllers/tenantController');
-=======
-const { getAllTenants } = require('../controllers/tenantController');
+const { createTenant, getAllTenants } = require('../controllers/tenantController');
 
 const SAMPLE_TENANTS = [
     {
@@ -22,7 +19,6 @@ const SAMPLE_TENANTS = [
         status: 'suspended'
     }
 ];
->>>>>>> origin/pratik
 
 function createMockResponse() {
     return {
@@ -39,7 +35,30 @@ function createMockResponse() {
     };
 }
 
-<<<<<<< HEAD
+function filterSampleTenants(filter) {
+    return SAMPLE_TENANTS.filter((tenant) => {
+        if (filter.status && tenant.status !== filter.status) {
+            return false;
+        }
+        if (Array.isArray(filter.$or)) {
+            return filter.$or.some((clause) =>
+                Object.entries(clause).some(([key, regex]) => regex.test(tenant[key]))
+            );
+        }
+        return true;
+    });
+}
+
+async function withMockedFind(mockFind, fn) {
+    const originalFind = Tenant.find;
+    Tenant.find = mockFind;
+    try {
+        await fn();
+    } finally {
+        Tenant.find = originalFind;
+    }
+}
+
 test('createTenant returns 201 and created tenant on success', async () => {
     const originalCreate = Tenant.create;
     const req = {
@@ -136,30 +155,7 @@ test('createTenant returns 500 on unexpected server error', async () => {
     } finally {
         Tenant.create = originalCreate;
     }
-=======
-function filterSampleTenants(filter) {
-    return SAMPLE_TENANTS.filter((tenant) => {
-        if (filter.status && tenant.status !== filter.status) {
-            return false;
-        }
-        if (Array.isArray(filter.$or)) {
-            return filter.$or.some((clause) =>
-                Object.entries(clause).some(([key, regex]) => regex.test(tenant[key]))
-            );
-        }
-        return true;
-    });
-}
-
-async function withMockedFind(mockFind, fn) {
-    const originalFind = Tenant.find;
-    Tenant.find = mockFind;
-    try {
-        await fn();
-    } finally {
-        Tenant.find = originalFind;
-    }
-}
+});
 
 test('GET all tenants without filters', async () => {
     let capturedFilter;
@@ -315,5 +311,4 @@ test('Database error returns HTTP 500', async () => {
             });
         }
     );
->>>>>>> origin/pratik
 });

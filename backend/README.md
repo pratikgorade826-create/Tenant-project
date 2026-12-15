@@ -14,7 +14,6 @@ GET /api/admin/tenants
 
 Returns the list of registered tenants.
 
-<<<<<<< HEAD
 ### Duplicate Tenant Protection
 
 The tenant creation API checks for duplicate tenant IDs
@@ -23,7 +22,7 @@ and subdomains.
 - 201 Created: Tenant created successfully.
 - 409 Conflict: Tenant ID or subdomain already exists.
 - 500 Internal Server Error: Unexpected server error.
-=======
+
 ### Tenant Admin API – Filtering and Search
 
 GET /api/admin/tenants
@@ -44,7 +43,6 @@ GET /api/admin/tenants?search=company-a
 GET /api/admin/tenants?status=active&search=ABC
 
 Invalid status values return HTTP 400.
->>>>>>> origin/pratik
 
 ## MongoDB Connection
 

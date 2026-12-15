@@ -1,0 +1,22 @@
+/* Multi-tenant branding theme tokens (WCAG AA compliant contrast on white & dark text) */
+:root {
+  --theme-blue-primary: #2563eb;
+  --theme-green-primary: #15803d;
+
+  --primary-color: var(--theme-blue-primary);
+  --primary-color-hover: #1d4ed8;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 84%, #000000);
+  --primary-color-ring: rgba(37, 99, 235, 0.2);
+  --primary-color-ring: color-mix(in srgb, var(--primary-color) 20%, transparent);
+  --primary-color-tint: rgba(37, 99, 235, 0.1);
+  --primary-color-tint: color-mix(in srgb, var(--primary-color) 10%, transparent);
+}
+
+[data-theme='blue'] {
+  --primary-color: var(--theme-blue-primary);
+}
+
+[data-theme='green'] {
+  --primary-color: var(--theme-green-primary);
+}
+

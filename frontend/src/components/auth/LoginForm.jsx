@@ -4,6 +4,18 @@ import './LoginForm.css';
 import '../../styles/responsive.css';
 
 const DEFAULT_PRIMARY_COLOR = '#2563eb';
+const THEME_PRESETS = {
+  blue: '#2563eb',
+  green: '#15803d',
+};
+
+function resolveThemeColor(color) {
+  if (typeof color === 'string' && color.trim()) {
+    const normalized = color.trim();
+    return THEME_PRESETS[normalized.toLowerCase()] || normalized;
+  }
+  return '';
+}
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
@@ -136,9 +148,8 @@ export function LoginForm({
   const [showPassword, setShowPassword] = useState(false);
 
   const resolvedPrimaryColor =
-    (typeof primaryColor === 'string' && primaryColor.trim()) ||
-    (typeof branding?.primaryColor === 'string' &&
-      branding.primaryColor.trim()) ||
+    resolveThemeColor(primaryColor) ||
+    resolveThemeColor(branding?.primaryColor) ||
     DEFAULT_PRIMARY_COLOR;
 
   const resolvedCompanyName =

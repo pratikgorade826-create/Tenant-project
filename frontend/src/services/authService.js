@@ -39,3 +39,23 @@ export const loginUser = async (email, password) => {
         throw error;
     }
 };
+
+export const getAuthHeaders = () => {
+    if (typeof localStorage === 'undefined') {
+        return {};
+    }
+
+    const token = localStorage.getItem(TOKEN_KEY);
+
+    if (typeof token === 'string' && token.trim()) {
+        return { Authorization: `Bearer ${token.trim()}` };
+    }
+
+    return {};
+};
+
+export const logoutUser = () => {
+    if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(TOKEN_KEY);
+    }
+};

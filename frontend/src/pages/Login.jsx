@@ -15,13 +15,10 @@ function resolveThemeColor(primaryColor, theme) {
     return THEME_PRESETS[normalized.toLowerCase()] || normalized;
   }
   if (typeof theme === 'string' && theme.trim()) {
-    return THEME_PRESETS[theme.trim().toLowerCase()] || DEFAULT_PRIMARY_COLOR;
+    return THEME_PRESETS[theme.trim().toLowerCase()] || '';
   }
-  return DEFAULT_PRIMARY_COLOR;
+  return '';
 }
-
-const firstNonEmpty = (...values) =>
-  values.find((value) => typeof value === 'string' && value.trim())?.trim() || '';
 
 /**
  * Multi-tenant login page combining BrandingHeader at the top and a centered LoginForm.
@@ -30,7 +27,7 @@ export function Login({
   tenant,
   companyName,
   logoUrl,
-  theme = 'blue',
+  theme,
   primaryColor,
   subtitle = 'Enterprise Workspace Portal',
   initialSubdomain,
@@ -45,20 +42,28 @@ export function Login({
   const branding = useBranding();
 
   const resolvedCompanyName =
-    firstNonEmpty(companyName, tenant?.companyName, branding.companyName) ||
+    (typeof companyName === 'string' && companyName.trim()) ||
+    tenant?.companyName?.trim() ||
+    branding?.companyName ||
     'Acme Corp';
-  const resolvedLogoUrl = firstNonEmpty(
-    logoUrl,
-    tenant?.branding?.logo,
-    branding.logoUrl
-  );
-  const rawPrimaryColor = firstNonEmpty(
-    primaryColor,
-    tenant?.branding?.primaryColor,
-    branding.primaryColor
-  );
-  const resolvedPrimaryColor = resolveThemeColor(rawPrimaryColor, theme);
-  const resolvedSubdomain = firstNonEmpty(initialSubdomain, tenant?.subdomain);
+
+  const resolvedLogoUrl =
+    (typeof logoUrl === 'string' && logoUrl.trim()) ||
+    tenant?.branding?.logo?.trim() ||
+    tenant?.logoUrl?.trim() ||
+    branding?.logoUrl ||
+    '';
+
+  const resolvedPrimaryColor =
+    resolveThemeColor(primaryColor, theme) ||
+    resolveThemeColor(tenant?.branding?.primaryColor, theme) ||
+    resolveThemeColor(branding?.primaryColor, theme) ||
+    DEFAULT_PRIMARY_COLOR;
+
+  const resolvedInitialSubdomain =
+    (typeof initialSubdomain === 'string' && initialSubdomain.trim()) ||
+    tenant?.subdomain?.trim() ||
+    '';
 
   return (
     <BrandingProvider
@@ -83,7 +88,7 @@ export function Login({
 
         <main className="login-layout__main">
           <LoginForm
-            initialSubdomain={resolvedSubdomain}
+            initialSubdomain={resolvedInitialSubdomain}
             primaryColor={resolvedPrimaryColor}
             companyName={resolvedCompanyName}
             title={formTitle}

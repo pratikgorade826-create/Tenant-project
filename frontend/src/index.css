@@ -107,3 +107,25 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+.status-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  padding: 2rem 1.25rem;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.status-screen h1 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.status-screen p {
+  font-size: 0.9375rem;
+  max-width: 460px;
+}

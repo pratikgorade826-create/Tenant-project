@@ -15,7 +15,10 @@ const getTenantDb = (dbName) => {
         'mongodb://127.0.0.1:27017';
 
     const tenantConn = mongoose.createConnection(
-        `${baseUri}/${dbName}`
+        `${baseUri}/${dbName}`,
+        {
+            maxPoolSize: 10
+        }
     );
 
     connectionCache.set(dbName, tenantConn);

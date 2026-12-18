@@ -126,12 +126,15 @@ function EyeOffIcon() {
  */
 export function LoginForm({
   initialSubdomain = '',
+  onLogin,
   onSubmit,
+  authError = '',
   primaryColor,
   companyName,
   title = 'Sign in to your workspace',
   subtitle = 'Enter your company subdomain and credentials to continue.',
   submitLabel = 'Login',
+  loadingLabel = 'Signing in...',
   forgotPasswordHref = '',
   forgotPasswordLabel = 'Forgot password?',
   idPrefix = 'login',
@@ -145,6 +148,8 @@ export function LoginForm({
     password: '',
   });
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const resolvedPrimaryColor =
@@ -176,6 +181,7 @@ export function LoginForm({
       ...prev,
       [name]: value,
     }));
+    setSubmitError('');
     setErrors((prev) => {
       if (!prev[name]) {
         return prev;
@@ -206,19 +212,47 @@ export function LoginForm({
   }, []);
 
   const handleSubmit = useCallback(
-    (event) => {
+    async (event) => {
       event.preventDefault();
+      if (isSubmitting) {
+        return;
+      }
+
       const validationErrors = validateForm(formData);
       if (Object.keys(validationErrors).length > 0) {
         setErrors(validationErrors);
         return;
       }
-      if (typeof onSubmit === 'function') {
-        onSubmit(formData);
+
+      setSubmitError('');
+      setIsSubmitting(true);
+
+      try {
+        if (typeof onLogin === 'function') {
+          const result = await onLogin(formData.email.trim(), formData.password);
+          if (result && result.success === false) {
+            setSubmitError(
+              result.message || result.error || 'Login failed. Please try again.'
+            );
+          }
+        } else if (typeof onSubmit === 'function') {
+          await onSubmit(formData);
+        }
+      } catch (error) {
+        const message =
+          error?.response?.data?.message ||
+          error?.message ||
+          'Login failed. Please try again.';
+        setSubmitError(message);
+      } finally {
+        setIsSubmitting(false);
       }
     },
-    [formData, onSubmit]
+    [formData, isSubmitting, onLogin, onSubmit]
   );
+
+  const displayedError =
+    (typeof authError === 'string' && authError.trim()) || submitError;
 
   return (
     <div className={`login-page ${className}`.trim()} style={themeStyle}>
@@ -297,12 +331,19 @@ export function LoginForm({
             })}
           </div>
 
+          {displayedError && (
+            <p className="login-form__error" role="alert">
+              {displayedError}
+            </p>
+          )}
+
           <button
             type="submit"
             className="login-form__submit"
-            disabled={!isFormValid}
+            disabled={!isFormValid || isSubmitting}
+            aria-busy={isSubmitting}
           >
-            {submitLabel}
+            {isSubmitting ? loadingLabel : submitLabel}
           </button>
 
           {(forgotPasswordHref || children) && (

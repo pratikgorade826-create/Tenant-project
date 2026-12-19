@@ -3,7 +3,9 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const tenantContextRoutes = require('./routes/tenantContextRoutes');
-// const adminTenantRoutes = require('./routes/adminTenantRoutes'); // Uncomment once Member 1 merges admin routes
+const tenantDashboardRoutes = require('./routes/tenantDashboardRoutes');
+const adminTenantRoutes = require('./routes/adminTenantRoutes');
+// const authRoutes = require('./routes/authRoutes'); // Uncomment once Member 1 merges auth routes
 
 const app = express();
 connectDB();
@@ -16,7 +18,9 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/api/tenant', tenantContextRoutes);
-// app.use('/api/admin/tenants', adminTenantRoutes);
+app.use('/api/tenant', tenantDashboardRoutes);
+app.use('/api/admin/tenants', adminTenantRoutes);
+// app.use('/api/auth', authRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

@@ -1,6 +1,7 @@
 import Navbar from '../components/Navbar';
 import WorkspaceCard from '../components/WorkspaceCard';
 import { BrandingProvider, useBranding } from '../context/BrandingContext';
+import './dashboard.css';
 
 const DEFAULT_PRIMARY_COLOR = '#2563eb';
 const THEME_PRESETS = {
@@ -130,20 +131,8 @@ export function Dashboard({
       logoUrl={resolvedLogoUrl}
     >
       <div
-        className={className || undefined}
-        style={{
-          '--primary-color': resolvedPrimaryColor,
-          display: 'flex',
-          flexDirection: 'column',
-          width: '100%',
-          maxWidth: '100%',
-          minHeight: '100svh',
-          textAlign: 'left',
-          color: '#0f172a',
-          backgroundColor: '#f8fafc',
-          overflowX: 'hidden',
-          boxSizing: 'border-box',
-        }}
+        className={`dashboard ${className}`.trim()}
+        style={{ '--primary-color': resolvedPrimaryColor }}
       >
         <Navbar
           companyName={resolvedCompanyName}
@@ -152,106 +141,34 @@ export function Dashboard({
           primaryColor={resolvedPrimaryColor}
         />
 
-        <main
-          style={{
-            flex: '1 1 auto',
-            width: '100%',
-            maxWidth: '1280px',
-            margin: '0 auto',
-            padding: 'clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 3vw, 1.75rem) 3rem',
-            boxSizing: 'border-box',
-          }}
-        >
-          <header
-            style={{
-              display: 'flex',
-              alignItems: 'flex-end',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '1rem',
-              marginBottom: '1.75rem',
-              paddingBottom: '1.25rem',
-              borderBottom: '1px solid #e2e8f0',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.375rem',
-                minWidth: 0,
-              }}
-            >
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: 'clamp(1.375rem, 2.5vw, 1.75rem)',
-                  fontWeight: 700,
-                  lineHeight: 1.2,
-                  letterSpacing: '-0.02em',
-                  color: '#0f172a',
-                }}
-              >
-                Workspace Dashboard
-              </h1>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: '0.9375rem',
-                  lineHeight: 1.5,
-                  color: '#64748b',
-                }}
-              >
+        <main className="dashboard__main">
+          <header className="dashboard__header">
+            <div className="dashboard__heading">
+              <h1 className="dashboard__title">Workspace Dashboard</h1>
+              <p className="dashboard__subtitle">
                 Manage projects, track progress, and open active tenant
                 workspaces.
               </p>
             </div>
 
-            <span
-              aria-label="Total workspaces"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                padding: '0.375rem 0.875rem',
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                lineHeight: 1.25,
-                color: resolvedPrimaryColor,
-                backgroundColor: '#ffffff',
-                border: '1px solid #e2e8f0',
-                borderRadius: '9999px',
-                whiteSpace: 'nowrap',
-              }}
-            >
+            <span className="dashboard__count" aria-label="Total workspaces">
               {workspaceList.length}{' '}
               {workspaceList.length === 1 ? 'Workspace' : 'Workspaces'}
             </span>
           </header>
 
-          <section aria-labelledby="dashboard-workspaces-heading">
+          <section
+            className="dashboard__section"
+            aria-labelledby="dashboard-workspaces-heading"
+          >
             <h2
               id="dashboard-workspaces-heading"
-              style={{
-                margin: '0 0 1.125rem',
-                fontSize: '1.125rem',
-                fontWeight: 600,
-                lineHeight: 1.3,
-                letterSpacing: '-0.01em',
-                color: '#0f172a',
-              }}
+              className="dashboard__section-title"
             >
               Your Workspaces
             </h2>
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns:
-                  'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-                gap: 'clamp(1rem, 2vw, 1.5rem)',
-                width: '100%',
-              }}
-            >
+            <div className="dashboard__grid">
               {workspaceList.map((workspace) => (
                 <WorkspaceCard
                   key={workspace.id || workspace.title}

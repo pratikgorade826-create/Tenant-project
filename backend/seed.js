@@ -3,6 +3,10 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 const Tenant = require("./models/Tenant");
+const bcrypt = require('bcryptjs');
+const { getTenantDb } = require('./config/tenantDbManager');
+const getTenantUserModel = require('./models/TenantUser');
+const getProjectItemModel = require('./models/ProjectItem');
 
 const seedCompanyA = async () => {
     try {
@@ -47,6 +51,40 @@ const seedCompanyA = async () => {
         );
 
         console.log('Seeded Company B');
+
+        const hash = await bcrypt.hash('password123', 10);
+
+        // Company A
+        const tenantAConnection = getTenantDb('tenant_a_db');
+        await tenantAConnection.asPromise();
+
+        const UserA = getTenantUserModel(tenantAConnection);
+
+        await UserA.deleteMany({});
+
+        await UserA.create({
+            name: 'Alice Admin',
+            email: 'admin@companya.com',
+            passwordHash: hash,
+            role: 'admin'
+        });
+
+        // Company B
+        const tenantBConnection = getTenantDb('tenant_b_db');
+        await tenantBConnection.asPromise();
+
+        const UserB = getTenantUserModel(tenantBConnection);
+
+        await UserB.deleteMany({});
+
+        await UserB.create({
+            name: 'Bob Admin',
+            email: 'admin@companyb.com',
+            passwordHash: hash,
+            role: 'admin'
+        });
+
+        console.log('Tenant admin users seeded successfully');
     } catch (error) {
         console.error("Company A seeding failed:", error.message);
         process.exitCode = 1;

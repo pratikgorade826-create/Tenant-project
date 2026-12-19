@@ -12,6 +12,11 @@ const seedCompanyA = async () => {
     try {
         await connectDB();
 
+        await mongoose.connection
+            .collection('tenants')
+            .dropIndex('slug_1')
+            .catch(() => {});
+
         const companyA = {
             tenantId: "T001",
             companyName: "ABC Ltd.",
@@ -85,6 +90,46 @@ const seedCompanyA = async () => {
         });
 
         console.log('Tenant admin users seeded successfully');
+
+        const ProjectA = getProjectItemModel(tenantAConnection);
+
+        await ProjectA.deleteMany({});
+
+        await ProjectA.insertMany([
+            {
+                title: 'Website Development',
+                description: 'Develop company website',
+                status: 'in-progress',
+                priority: 'high'
+            },
+            {
+                title: 'Database Design',
+                description: 'Design company database',
+                status: 'todo',
+                priority: 'medium'
+            }
+        ]);
+
+        const ProjectB = getProjectItemModel(tenantBConnection);
+
+        await ProjectB.deleteMany({});
+
+        await ProjectB.insertMany([
+            {
+                title: 'Mobile Application',
+                description: 'Develop mobile application',
+                status: 'todo',
+                priority: 'high'
+            },
+            {
+                title: 'Testing',
+                description: 'Perform application testing',
+                status: 'in-progress',
+                priority: 'medium'
+            }
+        ]);
+
+        console.log('Tenant project items seeded successfully');
     } catch (error) {
         console.error("Company A seeding failed:", error.message);
         process.exitCode = 1;

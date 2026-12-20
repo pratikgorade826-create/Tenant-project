@@ -1,9 +1,32 @@
+const bcrypt = require('bcryptjs');
 const Tenant = require('../models/Tenant');
+const { getTenantDb } = require('../config/tenantDbManager');
+const getTenantUserModel = require('../models/TenantUser');
 
 // Create a new tenant
 exports.createTenant = async (req, res) => {
     try {
         const tenant = await Tenant.create(req.body);
+
+        try {
+            const tenantConnection = getTenantDb(tenant.dbName);
+            await tenantConnection.asPromise();
+
+            const TenantUser = getTenantUserModel(tenantConnection);
+            const hashedPassword = await bcrypt.hash('password123', 10);
+
+            await TenantUser.create({
+                name: 'Admin',
+                email: `admin@${tenant.subdomain}.com`,
+                passwordHash: hashedPassword,
+                role: 'admin'
+            });
+        } catch (provisioningError) {
+            await Tenant.deleteOne({ _id: tenant._id }).catch(() => {});
+            throw new Error(
+                `Tenant admin provisioning failed: ${provisioningError.message}`
+            );
+        }
 
         res.status(201).json({
             success: true,

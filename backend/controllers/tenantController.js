@@ -96,3 +96,43 @@ exports.getAllTenants = async (req, res) => {
         });
     }
 };
+
+// Update tenant status (active / suspended)
+exports.updateTenantStatus = async (req, res) => {
+    try {
+        const { status } = req.body || {};
+
+        if (!['active', 'suspended'].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid tenant status'
+            });
+        }
+
+        const tenant = await Tenant.findByIdAndUpdate(
+            req.params.id,
+            { status },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!tenant) {
+            return res.status(404).json({
+                success: false,
+                message: 'Tenant not found'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            tenant
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};

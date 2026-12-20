@@ -1,0 +1,239 @@
+/* ==========================================================================
+   1. Theme Variables & Shared Badge Tokens
+   ========================================================================== */
+:root {
+  --primary-color: #2563eb;
+
+  --badge-radius: 9999px;
+  --badge-font-size: 0.75rem;
+  --badge-padding-y: 0.25rem;
+  --badge-padding-x: 0.6875rem;
+  --badge-gap: 0.375rem;
+
+  /* Status palette (WCAG AA contrast) */
+  --status-active-bg: #dcfce7;
+  --status-active-text: #166534;
+  --status-active-border: #bbf7d0;
+
+  --status-pending-bg: #fef3c7;
+  --status-pending-text: #92400e;
+  --status-pending-border: #fde68a;
+
+  --status-suspended-bg: #fee2e2;
+  --status-suspended-text: #991b1b;
+  --status-suspended-border: #fecaca;
+
+  --status-archived-bg: #f1f5f9;
+  --status-archived-text: #334155;
+  --status-archived-border: #cbd5e1;
+
+  --status-completed-bg: #dbeafe;
+  --status-completed-bg: color-mix(
+    in srgb,
+    var(--primary-color) 12%,
+    #ffffff
+  );
+  --status-completed-text: #1e40af;
+  --status-completed-text: color-mix(
+    in srgb,
+    var(--primary-color) 82%,
+    #000000
+  );
+  --status-completed-border: #bfdbfe;
+  --status-completed-border: color-mix(
+    in srgb,
+    var(--primary-color) 32%,
+    #ffffff
+  );
+
+  /* Priority palette (WCAG AA contrast) */
+  --priority-low-bg: #f0f9ff;
+  --priority-low-text: #0369a1;
+  --priority-low-border: #bae6fd;
+
+  --priority-medium-bg: #fef3c7;
+  --priority-medium-text: #92400e;
+  --priority-medium-border: #fde68a;
+
+  --priority-high-bg: #ffedd5;
+  --priority-high-text: #9a3412;
+  --priority-high-border: #fed7aa;
+
+  --priority-critical-bg: #ffe4e6;
+  --priority-critical-text: #9f1239;
+  --priority-critical-border: #fecdd3;
+}
+
+/* ==========================================================================
+   2. Base Pill Layout (Status Badges & Priority Tags)
+   ========================================================================== */
+.status-badge,
+.priority-tag {
+  --badge-bg: #f1f5f9;
+  --badge-color: #334155;
+  --badge-border: #cbd5e1;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--badge-gap);
+  flex-shrink: 0;
+  max-width: 100%;
+  padding: var(--badge-padding-y) var(--badge-padding-x);
+  font-size: var(--badge-font-size);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--badge-color);
+  background-color: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  border-radius: var(--badge-radius);
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.status-badge:hover,
+.priority-tag:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.status-badge__dot,
+.priority-tag__dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   3. Status Badge Variants
+   ========================================================================== */
+.status-badge--active {
+  --badge-bg: var(--status-active-bg);
+  --badge-color: var(--status-active-text);
+  --badge-border: var(--status-active-border);
+}
+
+.status-badge--pending {
+  --badge-bg: var(--status-pending-bg);
+  --badge-color: var(--status-pending-text);
+  --badge-border: var(--status-pending-border);
+}
+
+.status-badge--suspended {
+  --badge-bg: var(--status-suspended-bg);
+  --badge-color: var(--status-suspended-text);
+  --badge-border: var(--status-suspended-border);
+}
+
+.status-badge--archived {
+  --badge-bg: var(--status-archived-bg);
+  --badge-color: var(--status-archived-text);
+  --badge-border: var(--status-archived-border);
+}
+
+.status-badge--completed {
+  --badge-bg: var(--status-completed-bg);
+  --badge-color: var(--status-completed-text);
+  --badge-border: var(--status-completed-border);
+}
+
+/* ==========================================================================
+   4. Priority Tag Variants
+   ========================================================================== */
+.priority-tag--low {
+  --badge-bg: var(--priority-low-bg);
+  --badge-color: var(--priority-low-text);
+  --badge-border: var(--priority-low-border);
+}
+
+.priority-tag--medium {
+  --badge-bg: var(--priority-medium-bg);
+  --badge-color: var(--priority-medium-text);
+  --badge-border: var(--priority-medium-border);
+}
+
+.priority-tag--high {
+  --badge-bg: var(--priority-high-bg);
+  --badge-color: var(--priority-high-text);
+  --badge-border: var(--priority-high-border);
+}
+
+.priority-tag--critical {
+  --badge-bg: var(--priority-critical-bg);
+  --badge-color: var(--priority-critical-text);
+  --badge-border: var(--priority-critical-border);
+}
+
+/* ==========================================================================
+   5. Size Utilities & Group Spacing
+   ========================================================================== */
+.badge--sm {
+  --badge-font-size: 0.6875rem;
+  --badge-padding-y: 0.1875rem;
+  --badge-padding-x: 0.5rem;
+  --badge-gap: 0.3125rem;
+}
+
+.badge--md {
+  --badge-font-size: 0.75rem;
+  --badge-padding-y: 0.25rem;
+  --badge-padding-x: 0.6875rem;
+  --badge-gap: 0.375rem;
+}
+
+.badge--lg {
+  --badge-font-size: 0.8125rem;
+  --badge-padding-y: 0.3125rem;
+  --badge-padding-x: 0.875rem;
+  --badge-gap: 0.4375rem;
+}
+
+.badge-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ==========================================================================
+   6. Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 640px) {
+  .status-badge,
+  .priority-tag {
+    --badge-font-size: 0.6875rem;
+    --badge-padding-y: 0.1875rem;
+    --badge-padding-x: 0.5625rem;
+  }
+
+  .badge--lg {
+    --badge-font-size: 0.75rem;
+    --badge-padding-y: 0.25rem;
+    --badge-padding-x: 0.75rem;
+  }
+}
+
+/* ==========================================================================
+   7. Reduced Motion Accessibility
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .status-badge,
+  .priority-tag {
+    transition: none;
+  }
+
+  .status-badge:hover,
+  .priority-tag:hover {
+    transform: none;
+  }
+}
+

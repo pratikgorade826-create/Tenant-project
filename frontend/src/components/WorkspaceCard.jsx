@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useBranding } from '../context/BrandingContext';
+import '../styles/statusBadge.css';
 import './WorkspaceCard.css';
 
 const DEFAULT_PRIMARY_COLOR = '#2563eb';
@@ -11,7 +12,9 @@ const THEME_PRESETS = {
 const STATUS_MAP = {
   active: { key: 'active', label: 'Active' },
   pending: { key: 'pending', label: 'Pending' },
+  suspended: { key: 'suspended', label: 'Suspended' },
   archived: { key: 'archived', label: 'Archived' },
+  completed: { key: 'completed', label: 'Completed' },
 };
 
 function resolveThemeColor(color) {
@@ -138,10 +141,13 @@ export function WorkspaceCard({
           {resolvedTitle}
         </h3>
         <span
-          className={`workspace-card__status workspace-card__status--${statusKey}`}
+          className={`status-badge status-badge--${statusKey} workspace-card__status workspace-card__status--${statusKey}`}
           aria-label={`Workspace status: ${statusLabel}`}
         >
-          <span className="workspace-card__status-dot" aria-hidden="true" />
+          <span
+            className="status-badge__dot workspace-card__status-dot"
+            aria-hidden="true"
+          />
           {statusLabel}
         </span>
       </header>

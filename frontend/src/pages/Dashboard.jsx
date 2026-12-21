@@ -1,6 +1,7 @@
 import Navbar from '../components/Navbar';
 import WorkspaceCard from '../components/WorkspaceCard';
 import { BrandingProvider, useBranding } from '../context/BrandingContext';
+import '../styles/statusBadge.css';
 import './dashboard.css';
 
 const DEFAULT_PRIMARY_COLOR = '#2563eb';

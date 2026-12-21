@@ -1,0 +1,311 @@
+/* ==========================================================================
+   1. Theme Variables & Box Sizing
+   ========================================================================== */
+.suspended-page,
+.suspended-page *,
+.suspended-page *::before,
+.suspended-page *::after {
+  box-sizing: border-box;
+}
+
+.suspended-page {
+  --primary-color: #2563eb;
+  --primary-color-hover: #1d4ed8;
+  --primary-color-hover: color-mix(in srgb, var(--primary-color) 84%, #000000);
+  --primary-color-ring: rgba(37, 99, 235, 0.2);
+  --primary-color-ring: color-mix(in srgb, var(--primary-color) 20%, transparent);
+
+  --suspended-bg: #f8fafc;
+  --suspended-surface: #ffffff;
+  --suspended-border: #e2e8f0;
+  --suspended-title: #0f172a;
+  --suspended-text: #475569;
+  --suspended-muted: #64748b;
+  --suspended-warning-bg: #fef3c7;
+  --suspended-warning-ring: #fde68a;
+  --suspended-warning-text: #b45309;
+  --suspended-code-bg: #fee2e2;
+  --suspended-code-border: #fecaca;
+  --suspended-code-text: #b91c1c;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100svh;
+  padding: clamp(1.5rem, 4vw, 3rem) 1.25rem;
+  background-color: var(--suspended-bg);
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   2. Suspended Card Container
+   ========================================================================== */
+.suspended-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+  padding: 2.5rem 2.25rem;
+  text-align: center;
+  color: var(--suspended-title);
+  background-color: var(--suspended-surface);
+  border: 1px solid var(--suspended-border);
+  border-top: 4px solid var(--primary-color);
+  border-radius: 16px;
+  box-shadow:
+    0 12px 32px -8px rgba(15, 23, 42, 0.08),
+    0 4px 12px -4px rgba(15, 23, 42, 0.04);
+}
+
+/* ==========================================================================
+   3. Warning Illustration & Status Badges
+   ========================================================================== */
+.suspended-card__illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
+.suspended-card__icon-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  color: var(--suspended-warning-text);
+  background-color: var(--suspended-warning-bg);
+  border: 1px solid var(--suspended-warning-ring);
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px rgba(254, 243, 199, 0.45);
+}
+
+.suspended-card__icon {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.suspended-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
+}
+
+.suspended-card__status-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--suspended-code-text);
+  background-color: var(--suspended-code-bg);
+  border: 1px solid var(--suspended-code-border);
+  border-radius: 9999px;
+}
+
+.suspended-card__company {
+  display: inline-flex;
+  align-items: center;
+  max-width: 220px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--primary-color);
+  background-color: #f8fafc;
+  border: 1px solid var(--suspended-border);
+  border-radius: 9999px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   4. Typography & Support Email
+   ========================================================================== */
+.suspended-card__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--suspended-title);
+}
+
+.suspended-card__message {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--suspended-text);
+}
+
+.suspended-card__support {
+  margin: 1rem 0 0;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--suspended-muted);
+  background-color: #f8fafc;
+  border: 1px solid var(--suspended-border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.suspended-card__support-link {
+  color: var(--primary-color);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  transition: color 220ms ease;
+}
+
+.suspended-card__support-link:hover {
+  color: var(--primary-color-hover);
+  text-decoration: underline;
+}
+
+.suspended-card__support-link:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--primary-color-ring);
+}
+
+/* ==========================================================================
+   5. Action Buttons
+   ========================================================================== */
+.suspended-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 1.75rem;
+}
+
+.suspended-card__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 0.6875rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.suspended-card__button--primary {
+  color: #ffffff;
+  background-color: var(--primary-color);
+  border: 1px solid transparent;
+}
+
+.suspended-card__button--primary:hover {
+  background-color: var(--primary-color-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 14px -4px var(--primary-color-ring),
+    0 2px 6px -2px rgba(15, 23, 42, 0.12);
+}
+
+.suspended-card__button--secondary {
+  color: var(--suspended-title);
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.suspended-card__button--secondary:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.suspended-card__button:active {
+  transform: translateY(0);
+}
+
+.suspended-card__button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--primary-color-ring);
+}
+
+/* ==========================================================================
+   6. Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 640px) {
+  .suspended-page {
+    min-height: 100dvh;
+    padding: 1.25rem 1rem;
+  }
+
+  .suspended-card {
+    padding: 2rem 1.375rem;
+    border-radius: 14px;
+  }
+
+  .suspended-card__icon-ring {
+    width: 68px;
+    height: 68px;
+  }
+
+  .suspended-card__icon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .suspended-card__title {
+    font-size: 1.375rem;
+  }
+
+  .suspended-card__message {
+    font-size: 0.875rem;
+  }
+
+  .suspended-card__actions {
+    flex-direction: column;
+    margin-top: 1.5rem;
+  }
+
+  .suspended-card__button {
+    width: 100%;
+    flex: none;
+  }
+}
+
+/* ==========================================================================
+   7. Reduced Motion Accessibility
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .suspended-card__support-link,
+  .suspended-card__button {
+    transition: none;
+  }
+
+  .suspended-card__button--primary:hover,
+  .suspended-card__button:active {
+    transform: none;
+  }
+}
+

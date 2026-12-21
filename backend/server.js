@@ -4,6 +4,7 @@ const cors = require('cors');
 const connectDB = require('./config/db');
 const tenantContextRoutes = require('./routes/tenantContextRoutes');
 const tenantDashboardRoutes = require('./routes/tenantDashboardRoutes');
+const tenantRecordRoutes = require('./routes/tenantRecordRoutes');
 const adminTenantRoutes = require('./routes/adminTenantRoutes');
 // const authRoutes = require('./routes/authRoutes'); // Uncomment once Member 1 merges auth routes
 
@@ -19,6 +20,7 @@ app.get('/health', (req, res) => {
 
 app.use('/api/tenant', tenantContextRoutes);
 app.use('/api/tenant', tenantDashboardRoutes);
+app.use('/api/tenant/records', tenantRecordRoutes);
 app.use('/api/admin/tenants', adminTenantRoutes);
 // app.use('/api/auth', authRoutes);
 

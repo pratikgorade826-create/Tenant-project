@@ -1,3 +1,4 @@
+
 import axios from 'axios';
 import { getApiBaseUrl } from '../config/api';
 
@@ -14,13 +15,19 @@ export const loginUser = async (email, password) => {
         const data = response.data;
         const token = data?.token || data?.accessToken || data?.jwt;
 
-        if (typeof token === 'string' && token.trim() && typeof localStorage !== 'undefined') {
+        if (
+            typeof token === 'string' &&
+            token.trim() &&
+            typeof localStorage !== 'undefined'
+        ) {
             localStorage.setItem(TOKEN_KEY, token.trim());
         }
 
         return data;
     } catch (error) {
-        const backendMessage = error.response?.data?.message || error.response?.data?.error;
+        const backendMessage =
+            error.response?.data?.message ||
+            error.response?.data?.error;
 
         if (backendMessage) {
             const enrichedError = new Error(backendMessage);
@@ -29,8 +36,13 @@ export const loginUser = async (email, password) => {
             throw enrichedError;
         }
 
-        if (error.code === 'ECONNABORTED' || error.message?.toLowerCase().includes('timeout')) {
-            const timeoutError = new Error('Login request timed out. Please try again.');
+        if (
+            error.code === 'ECONNABORTED' ||
+            error.message?.toLowerCase().includes('timeout')
+        ) {
+            const timeoutError = new Error(
+                'Login request timed out. Please try again.'
+            );
             timeoutError.status = 408;
             timeoutError.code = error.code;
             throw timeoutError;
@@ -48,7 +60,9 @@ export const getAuthHeaders = () => {
     const token = localStorage.getItem(TOKEN_KEY);
 
     if (typeof token === 'string' && token.trim()) {
-        return { Authorization: `Bearer ${token.trim()}` };
+        return {
+            Authorization: `Bearer ${token.trim()}`
+        };
     }
 
     return {};
@@ -59,3 +73,29 @@ export const logoutUser = () => {
         localStorage.removeItem(TOKEN_KEY);
     }
 };
+
+// Axios response interceptor: handle expired or rejected authentication
+axios.interceptors.response.use(
+    (response) => {
+        // Return successful responses normally
+        return response;
+    },
+    (error) => {
+        const status = error.response?.status;
+
+        // Automatically log out when the server returns 401 or 403
+        if (status === 401 || status === 403) {
+            logoutUser();
+
+            // Redirect the user to the login page
+            if (
+                typeof window !== 'undefined' &&
+                window.location.pathname !== '/login'
+            ) {
+                window.location.assign('/login');
+            }
+        }
+
+        return Promise.reject(error);
+    }
+);

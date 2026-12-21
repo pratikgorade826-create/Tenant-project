@@ -36,6 +36,7 @@ export function Login({
   submitLabel = 'Login',
   forgotPasswordHref = '',
   onSubmit,
+  authError,
   headerActions,
   className = '',
 }) {
@@ -96,6 +97,7 @@ export function Login({
             submitLabel={submitLabel}
             forgotPasswordHref={forgotPasswordHref}
             onSubmit={onSubmit}
+            authError={authError}
           />
         </main>
       </div>

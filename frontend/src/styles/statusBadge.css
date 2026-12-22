@@ -1,9 +1,7 @@
 /* ==========================================================================
-   1. Theme Variables & Shared Badge Tokens
+   1. Shared Badge Tokens
    ========================================================================== */
 :root {
-  --primary-color: #2563eb;
-
   --badge-radius: 9999px;
   --badge-font-size: 0.75rem;
   --badge-padding-y: 0.25rem;
@@ -26,25 +24,6 @@
   --status-archived-bg: #f1f5f9;
   --status-archived-text: #334155;
   --status-archived-border: #cbd5e1;
-
-  --status-completed-bg: #dbeafe;
-  --status-completed-bg: color-mix(
-    in srgb,
-    var(--primary-color) 12%,
-    #ffffff
-  );
-  --status-completed-text: #1e40af;
-  --status-completed-text: color-mix(
-    in srgb,
-    var(--primary-color) 82%,
-    #000000
-  );
-  --status-completed-border: #bfdbfe;
-  --status-completed-border: color-mix(
-    in srgb,
-    var(--primary-color) 32%,
-    #ffffff
-  );
 
   /* Priority palette (WCAG AA contrast) */
   --priority-low-bg: #f0f9ff;
@@ -69,6 +48,7 @@
    ========================================================================== */
 .status-badge,
 .priority-tag {
+  --badge-primary: var(--primary-color, #2563eb);
   --badge-bg: #f1f5f9;
   --badge-color: #334155;
   --badge-border: #cbd5e1;
@@ -100,7 +80,14 @@
 .status-badge:hover,
 .priority-tag:hover {
   transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--badge-primary) 40%, var(--badge-border));
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.status-badge:focus-visible,
+.priority-tag:focus-visible {
+  outline: 2px solid var(--badge-primary);
+  outline-offset: 2px;
 }
 
 .status-badge__dot,
@@ -141,9 +128,12 @@
 }
 
 .status-badge--completed {
-  --badge-bg: var(--status-completed-bg);
-  --badge-color: var(--status-completed-text);
-  --badge-border: var(--status-completed-border);
+  --badge-bg: #dbeafe;
+  --badge-bg: color-mix(in srgb, var(--badge-primary) 12%, #ffffff);
+  --badge-color: #1e40af;
+  --badge-color: color-mix(in srgb, var(--badge-primary) 82%, #000000);
+  --badge-border: #bfdbfe;
+  --badge-border: color-mix(in srgb, var(--badge-primary) 34%, #ffffff);
 }
 
 /* ==========================================================================
@@ -236,4 +226,3 @@
     transform: none;
   }
 }
-

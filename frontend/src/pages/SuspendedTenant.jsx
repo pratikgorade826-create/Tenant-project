@@ -101,7 +101,10 @@ export function SuspendedTenant({
             403 Access Denied
           </span>
           {trimmedCompanyName && (
-            <span className="suspended-card__company">
+            <span
+              className="suspended-card__company"
+              title={trimmedCompanyName}
+            >
               {trimmedCompanyName}
             </span>
           )}

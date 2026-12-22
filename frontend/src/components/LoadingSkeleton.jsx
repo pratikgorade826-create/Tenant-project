@@ -1,4 +1,19 @@
+import { useBranding } from '../context/BrandingContext';
 import './LoadingSkeleton.css';
+
+const DEFAULT_PRIMARY_COLOR = '#2563eb';
+const THEME_PRESETS = {
+  blue: '#2563eb',
+  green: '#15803d',
+};
+
+function resolveThemeColor(color) {
+  if (typeof color === 'string' && color.trim()) {
+    const normalized = color.trim();
+    return THEME_PRESETS[normalized.toLowerCase()] || normalized;
+  }
+  return '';
+}
 
 function SkeletonCard() {
   return (
@@ -37,13 +52,20 @@ function SkeletonCard() {
 export function LoadingSkeleton({
   count = 3,
   asGrid = true,
+  primaryColor,
   label = 'Loading workspaces...',
   className = '',
 }) {
+  const branding = useBranding();
   const numericCount = Number(count);
   const resolvedCount = Number.isFinite(numericCount)
     ? Math.max(1, Math.min(24, Math.floor(numericCount)))
     : 3;
+
+  const resolvedPrimaryColor =
+    resolveThemeColor(primaryColor) ||
+    resolveThemeColor(branding?.primaryColor) ||
+    DEFAULT_PRIMARY_COLOR;
 
   const containerClass = asGrid
     ? `loading-skeleton-grid ${className}`.trim()
@@ -52,6 +74,7 @@ export function LoadingSkeleton({
   return (
     <div
       className={containerClass}
+      style={{ '--primary-color': resolvedPrimaryColor }}
       role="status"
       aria-busy="true"
       aria-live="polite"

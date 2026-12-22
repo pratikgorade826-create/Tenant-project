@@ -20,6 +20,19 @@
 /* ==========================================================================
    2. Grid & Accessibility Helpers
    ========================================================================== */
+.loading-skeleton-grid,
+.loading-skeleton-contents {
+  --skeleton-primary-color: var(--primary-color, #2563eb);
+  --skeleton-base: #e2e8f0;
+  --skeleton-highlight: #f8fafc;
+  --skeleton-accent-tint: rgba(37, 99, 235, 0.14);
+  --skeleton-accent-tint: color-mix(
+    in srgb,
+    var(--skeleton-primary-color) 16%,
+    #e2e8f0
+  );
+}
+
 .loading-skeleton-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -75,7 +88,7 @@
   padding: 1.5rem;
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
-  border-top: 3px solid #cbd5e1;
+  border-top: 3px solid var(--skeleton-primary-color);
   border-radius: 14px;
   box-shadow:
     0 1px 3px rgba(15, 23, 42, 0.05),
@@ -97,6 +110,13 @@
 .loading-skeleton-card__badge {
   width: 4.5rem;
   height: 1.5rem;
+  background-color: var(--skeleton-accent-tint);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton-accent-tint) 0%,
+    color-mix(in srgb, var(--skeleton-primary-color) 8%, #f8fafc) 50%,
+    var(--skeleton-accent-tint) 100%
+  );
   border-radius: 9999px;
   flex-shrink: 0;
 }
@@ -150,11 +170,18 @@
 .loading-skeleton-card__button {
   width: 100%;
   height: 42px;
+  background-color: var(--skeleton-accent-tint);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton-accent-tint) 0%,
+    color-mix(in srgb, var(--skeleton-primary-color) 8%, #f8fafc) 50%,
+    var(--skeleton-accent-tint) 100%
+  );
   border-radius: 8px;
 }
 
 /* ==========================================================================
-   5. Responsive Breakpoints
+   5. Responsive Breakpoints (aligned with Dashboard grid)
    ========================================================================== */
 @media (min-width: 1440px) {
   .loading-skeleton-grid {
@@ -162,14 +189,14 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1024px) {
   .loading-skeleton-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767.98px) {
   .loading-skeleton-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
@@ -188,7 +215,7 @@
   }
 
   .loading-skeleton-card__button {
-    height: 44px;
+    height: 46px;
   }
 }
 

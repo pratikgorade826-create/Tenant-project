@@ -380,15 +380,22 @@
 }
 
 /* ==========================================================================
-   7. Responsive Breakpoints
+   7. Responsive Breakpoints (Tablet 768–1024px & Mobile <768px)
    ========================================================================== */
-@media (max-width: 640px) {
+@media (min-width: 768px) and (max-width: 1024px) {
+  .add-item-modal {
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 767.98px) {
   .add-item-modal__backdrop {
     padding: 0.75rem;
     align-items: flex-end;
   }
 
   .add-item-modal {
+    max-width: 100%;
     max-height: calc(100dvh - 1.5rem);
     border-radius: 14px;
   }
@@ -409,6 +416,7 @@
   .add-item-modal__input,
   .add-item-modal__textarea,
   .add-item-modal__select {
+    min-height: 44px;
     font-size: 1rem;
   }
 
@@ -420,7 +428,7 @@
 
   .add-item-modal__button {
     width: 100%;
-    min-height: 44px;
+    min-height: 46px;
     font-size: 0.9375rem;
   }
 }

@@ -204,6 +204,26 @@
   transform: translateX(2px);
 }
 
+.workspace-card a {
+  color: var(--workspace-primary-color);
+  font-weight: 500;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  transition: color 220ms ease;
+}
+
+.workspace-card a:hover {
+  color: var(--workspace-primary-hover);
+  text-decoration: underline;
+}
+
+.workspace-card a:focus-visible {
+  outline: 2px solid var(--workspace-primary-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--workspace-primary-ring);
+}
+
 /* ==========================================================================
    6. Responsive Breakpoints
    ========================================================================== */

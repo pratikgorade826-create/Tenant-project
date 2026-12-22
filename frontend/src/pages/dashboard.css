@@ -16,7 +16,25 @@ body,
 }
 
 .dashboard {
-  --primary-color: #2563eb;
+  --dashboard-primary: var(--primary-color, #2563eb);
+  --dashboard-primary-hover: #1d4ed8;
+  --dashboard-primary-hover: color-mix(
+    in srgb,
+    var(--dashboard-primary) 84%,
+    #000000
+  );
+  --dashboard-primary-ring: rgba(37, 99, 235, 0.2);
+  --dashboard-primary-ring: color-mix(
+    in srgb,
+    var(--dashboard-primary) 20%,
+    transparent
+  );
+  --dashboard-primary-tint: rgba(37, 99, 235, 0.1);
+  --dashboard-primary-tint: color-mix(
+    in srgb,
+    var(--dashboard-primary) 10%,
+    #ffffff
+  );
   --background-color: #f8fafc;
   --text-color: #0f172a;
   --surface-color: #ffffff;
@@ -99,12 +117,70 @@ body,
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25;
-  color: var(--primary-color);
-  background-color: var(--surface-color);
-  border: 1px solid var(--border-color);
+  color: var(--dashboard-primary);
+  background-color: var(--dashboard-primary-tint);
+  border: 1px solid color-mix(in srgb, var(--dashboard-primary) 28%, #ffffff);
   border-radius: 9999px;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.dashboard a {
+  color: var(--dashboard-primary);
+  font-weight: 500;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  transition:
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.dashboard a:hover {
+  color: var(--dashboard-primary-hover);
+  text-decoration: underline;
+}
+
+.dashboard a:focus-visible {
+  outline: 2px solid var(--dashboard-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--dashboard-primary-ring);
+}
+
+.dashboard__action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.625rem 1.125rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ffffff;
+  background-color: var(--dashboard-primary);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.dashboard__action-button:hover {
+  background-color: var(--dashboard-primary-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 14px -4px var(--dashboard-primary-ring),
+    0 2px 6px -2px rgba(15, 23, 42, 0.12);
+}
+
+.dashboard__action-button:focus-visible {
+  outline: 2px solid var(--dashboard-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--dashboard-primary-ring);
 }
 
 /* ==========================================================================

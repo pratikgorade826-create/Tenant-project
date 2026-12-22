@@ -82,9 +82,12 @@ axios.interceptors.response.use(
     },
     (error) => {
         const status = error.response?.status;
+        const requestUrl = error.config?.url || '';
+        const isTenantContextRequest = requestUrl.includes('/tenant/me');
 
-        // Automatically log out when the server returns 401 or 403
-        if (status === 401 || status === 403) {
+        // Automatically log out when the server returns 401 or 403 for auth/resource calls
+        // (skip /tenant/me so suspended workspaces display the 403 screen instead of redirecting)
+        if (status === 401 || (status === 403 && !isTenantContextRequest)) {
             logoutUser();
 
             // Redirect the user to the login page

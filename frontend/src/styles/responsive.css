@@ -1,11 +1,6 @@
-/* Global overflow guard and base responsive safety */
-html,
-body,
-#root {
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
+/* ==========================================================================
+   1. Login Page Responsive Layout (Desktop >1024px, Tablet 768–1024px, Mobile <768px)
+   ========================================================================== */
 .login-page {
   display: grid;
   place-items: center;
@@ -17,102 +12,26 @@ body,
 }
 
 .login-card {
-  width: 100%;
-  min-width: 0;
   margin-inline: auto;
 }
 
-.login-card__company-title,
-.login-card__title,
-.login-card__subtitle,
-.login-form__label,
-.login-form__error {
-  overflow-wrap: anywhere;
-}
-
-.login-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  width: 100%;
-  min-width: 0;
-}
-
-.login-form__fields,
-.login-form__field,
-.login-form__input-wrapper {
-  min-width: 0;
-}
-
-.login-form__input {
-  min-height: 44px;
-}
-
-.login-form__submit {
-  min-height: 46px;
-}
-
-/* Desktop: 1200px+ */
-@media (min-width: 1200px) {
+/* Desktop: > 1024px */
+@media (min-width: 1025px) {
   .login-page {
-    padding: 3.5rem 2rem;
+    padding: 3rem 2rem;
   }
 
   .login-card {
-    max-width: 460px;
-    padding: 2.5rem;
+    max-width: 450px;
+    padding: 2.375rem;
     border-radius: 16px;
-  }
-
-  .login-card__header {
-    margin-bottom: 2rem;
-  }
-
-  .login-card__title {
-    font-size: 1.5625rem;
-  }
-
-  .login-card__subtitle {
-    font-size: 0.9375rem;
-  }
-
-  .login-form {
-    gap: 1.5rem;
-  }
-
-  .login-form__fields {
-    gap: 1.25rem;
   }
 }
 
-/* Laptop: 992px – 1199px */
-@media (min-width: 992px) and (max-width: 1199.98px) {
+/* Tablet: 768px – 1024px */
+@media (min-width: 768px) and (max-width: 1024px) {
   .login-page {
-    padding: 2.75rem 1.75rem;
-  }
-
-  .login-card {
-    max-width: 440px;
-    padding: 2.25rem;
-    border-radius: 16px;
-  }
-
-  .login-card__header {
-    margin-bottom: 1.75rem;
-  }
-
-  .login-card__title {
-    font-size: 1.4375rem;
-  }
-
-  .login-card__subtitle {
-    font-size: 0.9375rem;
-  }
-}
-
-/* Tablet: 768px – 991px */
-@media (min-width: 768px) and (max-width: 991.98px) {
-  .login-page {
-    padding: 2rem 1.5rem;
+    padding: 2.25rem 1.5rem;
   }
 
   .login-card {
@@ -133,29 +52,12 @@ body,
     font-size: 0.875rem;
   }
 
-  .login-form {
-    gap: 1.375rem;
-  }
-
-  .login-form__fields {
-    gap: 1rem;
-  }
-
   .login-form__input {
-    min-height: 46px;
-    padding: 0.6875rem 0.875rem;
-  }
-
-  .login-form__input--with-toggle {
-    padding-right: 2.875rem;
-  }
-
-  .login-form__submit {
     min-height: 46px;
   }
 }
 
-/* Mobile: below 768px */
+/* Mobile: < 768px */
 @media (max-width: 767.98px) {
   .login-page {
     padding: 1.25rem 1rem;
@@ -190,10 +92,6 @@ body,
 
   .login-form__fields {
     gap: 1rem;
-  }
-
-  .login-form__label {
-    font-size: 0.875rem;
   }
 
   .login-form__input {
@@ -232,7 +130,7 @@ body,
   }
 }
 
-/* Compact small phones: below 375px */
+/* Compact mobile: < 375px */
 @media (max-width: 374.98px) {
   .login-page {
     padding: 1rem 0.75rem;
@@ -247,4 +145,3 @@ body,
     font-size: 1.125rem;
   }
 }
-

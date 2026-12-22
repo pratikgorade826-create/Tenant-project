@@ -1,0 +1,195 @@
+/* ==========================================================================
+   1. Theme Variables & Box Sizing
+   ========================================================================== */
+.empty-state,
+.empty-state *,
+.empty-state *::before,
+.empty-state *::after {
+  box-sizing: border-box;
+}
+
+.empty-state {
+  --empty-primary-color: var(--primary-color, #2563eb);
+  --empty-primary-hover: #1d4ed8;
+  --empty-primary-hover: color-mix(
+    in srgb,
+    var(--empty-primary-color) 84%,
+    #000000
+  );
+  --empty-primary-ring: rgba(37, 99, 235, 0.2);
+  --empty-primary-ring: color-mix(
+    in srgb,
+    var(--empty-primary-color) 20%,
+    transparent
+  );
+  --empty-primary-tint: rgba(37, 99, 235, 0.1);
+  --empty-primary-tint: color-mix(
+    in srgb,
+    var(--empty-primary-color) 10%,
+    #ffffff
+  );
+
+  --empty-bg: #ffffff;
+  --empty-border: #cbd5e1;
+  --empty-title: #0f172a;
+  --empty-text: #64748b;
+
+  /* ========================================================================
+     2. Container Layout
+     ======================================================================== */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 3.25rem 2rem;
+  text-align: center;
+  background-color: var(--empty-bg);
+  border: 1px dashed var(--empty-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* ==========================================================================
+   3. Illustration & Typography
+   ========================================================================== */
+.empty-state__illustration {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 1.25rem;
+  color: var(--empty-primary-color);
+  background-color: var(--empty-primary-tint);
+  border-radius: 50%;
+}
+
+.empty-state__icon {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+}
+
+.empty-state__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--empty-title);
+}
+
+.empty-state__description {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--empty-text);
+}
+
+/* ==========================================================================
+   4. Action Button
+   ========================================================================== */
+.empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.empty-state__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6875rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ffffff;
+  background-color: var(--empty-primary-color);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.empty-state__action:hover {
+  background-color: var(--empty-primary-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 14px -4px var(--empty-primary-ring),
+    0 2px 6px -2px rgba(15, 23, 42, 0.12);
+}
+
+.empty-state__action:active {
+  transform: translateY(0);
+}
+
+.empty-state__action:focus-visible {
+  outline: 2px solid var(--empty-primary-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--empty-primary-ring);
+}
+
+.empty-state__action-icon {
+  display: block;
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+
+/* ==========================================================================
+   5. Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 640px) {
+  .empty-state {
+    padding: 2.25rem 1.25rem;
+    border-radius: 14px;
+  }
+
+  .empty-state__illustration {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 1rem;
+  }
+
+  .empty-state__icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .empty-state__title {
+    font-size: 1.125rem;
+  }
+
+  .empty-state__description {
+    font-size: 0.875rem;
+  }
+
+  .empty-state__actions,
+  .empty-state__action {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   6. Reduced Motion Accessibility
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .empty-state__action {
+    transition: none;
+  }
+
+  .empty-state__action:hover,
+  .empty-state__action:active {
+    transform: none;
+  }
+}

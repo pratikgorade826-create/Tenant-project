@@ -2,6 +2,17 @@ const mongoose = require('mongoose');
 const { getTenantDb } = require('../config/tenantDbManager');
 const getProjectItemModel = require('../models/ProjectItem');
 
+const VALID_STATUSES = ['todo', 'in-progress', 'done'];
+const VALID_PRIORITIES = ['low', 'medium', 'high'];
+const MAX_LIMIT = 100;
+
+const parsePositiveInt = (value, max = Infinity) => {
+    const str = typeof value === 'string' ? value.trim() : String(value);
+    if (!/^\d+$/.test(str)) return null;
+    const num = Number(str);
+    return num >= 1 && num <= max ? num : null;
+};
+
 const getProjectModel = (req, res) => {
     if (!req.user) {
         res.status(401).json({ success: false, message: 'Authentication required' });
@@ -51,8 +62,49 @@ exports.getProjects = async (req, res) => {
         const ProjectItem = getProjectModel(req, res);
         if (!ProjectItem) return;
 
-        const projects = await ProjectItem.find().sort({ createdAt: -1 });
-        return res.status(200).json({ success: true, projects });
+        const { search, status, priority, page: rawPage, limit: rawLimit } = req.query || {};
+        const page = rawPage === undefined ? 1 : parsePositiveInt(rawPage);
+        if (page === null) {
+            return res.status(400).json({ success: false, message: 'Page must be a positive integer' });
+        }
+
+        const limit = rawLimit === undefined ? 10 : parsePositiveInt(rawLimit, MAX_LIMIT);
+        if (limit === null) {
+            return res.status(400).json({ success: false, message: `Limit must be an integer between 1 and ${MAX_LIMIT}` });
+        }
+
+        const filter = {};
+        if (status !== undefined) {
+            if (!VALID_STATUSES.includes(status)) {
+                return res.status(400).json({ success: false, message: `Invalid status. Allowed values: ${VALID_STATUSES.join(', ')}` });
+            }
+            filter.status = status;
+        }
+        if (priority !== undefined) {
+            if (!VALID_PRIORITIES.includes(priority)) {
+                return res.status(400).json({ success: false, message: `Invalid priority. Allowed values: ${VALID_PRIORITIES.join(', ')}` });
+            }
+            filter.priority = priority;
+        }
+        if (typeof search === 'string' && search.trim()) {
+            const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            filter.title = new RegExp(escapedSearch, 'i');
+        }
+
+        const skip = (page - 1) * limit;
+        const [total, projects] = await Promise.all([
+            ProjectItem.countDocuments(filter),
+            ProjectItem.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit)
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+            projects
+        });
     } catch (error) {
         return handleError(res, error);
     }

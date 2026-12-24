@@ -134,7 +134,7 @@ exports.updateProject = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Invalid project ID' });
         }
 
-        const { title, description } = req.body || {};
+        const { title, description, status, priority } = req.body || {};
         const updates = {};
         if (title !== undefined) {
             if (typeof title !== 'string' || !title.trim()) {
@@ -148,8 +148,20 @@ exports.updateProject = async (req, res) => {
             }
             updates.description = description.trim();
         }
+        if (status !== undefined) {
+            if (!VALID_STATUSES.includes(status)) {
+                return res.status(400).json({ success: false, message: `Invalid status. Allowed values: ${VALID_STATUSES.join(', ')}` });
+            }
+            updates.status = status;
+        }
+        if (priority !== undefined) {
+            if (!VALID_PRIORITIES.includes(priority)) {
+                return res.status(400).json({ success: false, message: `Invalid priority. Allowed values: ${VALID_PRIORITIES.join(', ')}` });
+            }
+            updates.priority = priority;
+        }
         if (Object.keys(updates).length === 0) {
-            return res.status(400).json({ success: false, message: 'Provide title or description to update' });
+            return res.status(400).json({ success: false, message: 'Provide title, description, status, or priority to update' });
         }
 
         const project = await ProjectItem.findByIdAndUpdate(

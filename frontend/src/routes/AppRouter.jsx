@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import { useTenant } from '../hooks/useTenant';
@@ -12,27 +11,38 @@ import ProtectedRoute from '../components/ProtectedRoute';
 import Login from '../pages/Login';
 import Dashboard from '../pages/Dashboard';
 
+const FALLBACK_TENANT = {
+    companyName: 'TenantOS',
+    subdomain: '',
+    branding: {
+        primaryColor: '#2563eb',
+        logo: '',
+    },
+};
+
 export default function AppRouter() {
     const { tenant, loading, error } = useTenant();
-    const { user, signIn, authError } = useAuth();
+    const { user, tenantContext, authError, signIn, signOut } = useAuth();
 
     if (loading) {
         return <Loading />;
     }
 
-    if (error || !tenant) {
+    if (error === 403 || error === 404) {
         return <TenantNotFound status={error} />;
     }
 
+    const activeTenant = tenant || tenantContext || FALLBACK_TENANT;
+
     const handleLogin = async (formData) => {
-        return await signIn(formData.email, formData.password);
+        return await signIn(formData.email, formData.password, formData.subdomain);
     };
 
     return (
         <BrandingProvider
-            primaryColor={tenant.branding?.primaryColor}
-            companyName={tenant.companyName}
-            logoUrl={tenant.branding?.logo}
+            primaryColor={activeTenant.branding?.primaryColor}
+            companyName={activeTenant.companyName}
+            logoUrl={activeTenant.branding?.logo}
         >
             <BrowserRouter>
                 <Routes>
@@ -43,7 +53,7 @@ export default function AppRouter() {
                                 <Navigate to="/dashboard" replace />
                             ) : (
                                 <Login
-                                    tenant={tenant}
+                                    tenant={activeTenant}
                                     onSubmit={handleLogin}
                                     authError={authError}
                                 />
@@ -55,7 +65,11 @@ export default function AppRouter() {
                         path="/dashboard"
                         element={
                             <ProtectedRoute user={user}>
-                                <Dashboard tenant={tenant} />
+                                <Dashboard
+                                    tenant={activeTenant}
+                                    user={user}
+                                    onLogout={signOut}
+                                />
                             </ProtectedRoute>
                         }
                     />
@@ -64,7 +78,7 @@ export default function AppRouter() {
                         path="*"
                         element={
                             <Navigate
-                                to={user ? "/dashboard" : "/login"}
+                                to={user ? '/dashboard' : '/login'}
                                 replace
                             />
                         }

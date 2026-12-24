@@ -3,24 +3,23 @@ import { loginUser, logoutUser } from '../services/authService';
 
 const TOKEN_KEY = 'tenantos_jwt';
 const USER_KEY = 'tenantos_user';
+const TENANT_KEY = 'tenantos_tenant';
 
-function getStoredUser() {
+function readStoredJson(key) {
     if (typeof localStorage === 'undefined') {
         return null;
     }
 
     try {
         const token = localStorage.getItem(TOKEN_KEY);
-        const rawUser = localStorage.getItem(USER_KEY);
-
-        if (!token || !rawUser) {
+        const raw = localStorage.getItem(key);
+        if (!token || !raw) {
             return null;
         }
-
-        const parsedUser = JSON.parse(rawUser);
-        return parsedUser && typeof parsedUser === 'object' ? parsedUser : null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
     } catch {
-        localStorage.removeItem(USER_KEY);
+        localStorage.removeItem(key);
         return null;
     }
 }
@@ -38,25 +37,36 @@ function extractUser(data) {
     delete rest.token;
     delete rest.accessToken;
     delete rest.jwt;
+    delete rest.tenant;
     return Object.keys(rest).length > 0 ? rest : null;
 }
 
 export function useAuth() {
-    const [user, setUser] = useState(() => getStoredUser());
+    const [user, setUser] = useState(() => readStoredJson(USER_KEY));
+    const [tenantContext, setTenantContext] = useState(() => readStoredJson(TENANT_KEY));
     const [authError, setAuthError] = useState(null);
 
-    const signIn = async (email, password) => {
+    const signIn = async (email, password, subdomain) => {
         setAuthError(null);
 
         try {
-            const data = await loginUser(email, password);
+            const data = await loginUser(email, password, subdomain);
             const authenticatedUser = extractUser(data);
+            const authenticatedTenant = data?.tenant && typeof data.tenant === 'object' ? data.tenant : null;
 
-            if (authenticatedUser && typeof localStorage !== 'undefined') {
-                localStorage.setItem(USER_KEY, JSON.stringify(authenticatedUser));
+            if (typeof localStorage !== 'undefined') {
+                if (authenticatedUser) {
+                    localStorage.setItem(USER_KEY, JSON.stringify(authenticatedUser));
+                }
+                if (authenticatedTenant) {
+                    localStorage.setItem(TENANT_KEY, JSON.stringify(authenticatedTenant));
+                }
             }
 
             setUser(authenticatedUser);
+            if (authenticatedTenant) {
+                setTenantContext(authenticatedTenant);
+            }
             return data;
         } catch (error) {
             const message =
@@ -73,14 +83,17 @@ export function useAuth() {
 
         if (typeof localStorage !== 'undefined') {
             localStorage.removeItem(USER_KEY);
+            localStorage.removeItem(TENANT_KEY);
         }
 
         setUser(null);
+        setTenantContext(null);
         setAuthError(null);
     };
 
     return {
         user,
+        tenantContext,
         authError,
         setAuthError,
         signIn,

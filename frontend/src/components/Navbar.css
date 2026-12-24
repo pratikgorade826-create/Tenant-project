@@ -160,6 +160,32 @@
   height: 1.25rem;
 }
 
+.navbar__logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 0.875rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--navbar-text);
+  background-color: var(--navbar-avatar-bg);
+  border: 1px solid var(--navbar-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    color 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.navbar__logout:hover {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
 .navbar a {
   color: var(--navbar-primary-color);
   font-weight: 500;

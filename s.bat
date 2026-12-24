@@ -8,23 +8,24 @@ set "FRONTEND_DIR=%ROOT_DIR%\frontend"
 set "LOG_DIR=%ROOT_DIR%\logs"
 set "BACKEND_LOG=%LOG_DIR%\backend.log"
 set "FRONTEND_LOG=%LOG_DIR%\frontend.log"
-set "BACKEND_URL=http://127.0.0.1:5000/health"
-set "FRONTEND_URL=http://localhost:5173/"
-set "OPEN_BROWSER=0"
 
 echo ==================================================
-echo   TenantOS Silent Full-Stack Launcher
+echo   TenantOS Full-Stack Launcher
 echo ==================================================
+echo Project Root: "%ROOT_DIR%"
+echo.
 
 where node >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] Node.js is not installed or not in PATH.
+    echo Please install Node.js LTS from https://nodejs.org/ and try again.
     exit /b 1
 )
 
 where npm >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] npm is not installed or not in PATH.
+    echo Please reinstall Node.js ^(includes npm^) and try again.
     exit /b 1
 )
 
@@ -39,40 +40,74 @@ if not exist "%FRONTEND_DIR%\package.json" (
 )
 
 if not exist "%BACKEND_DIR%\node_modules" (
-    echo [ERROR] Backend dependencies missing. Run: cd /d "%BACKEND_DIR%" ^&^& npm install
-    exit /b 1
+    echo [INFO] Installing missing backend dependencies...
+    pushd "%BACKEND_DIR%"
+    call npm install
+    if errorlevel 1 (
+        popd
+        echo [ERROR] Failed to install backend dependencies.
+        exit /b 1
+    )
+    popd
 )
 
 if not exist "%FRONTEND_DIR%\node_modules" (
-    echo [ERROR] Frontend dependencies missing. Run: cd /d "%FRONTEND_DIR%" ^&^& npm install
-    exit /b 1
+    echo [INFO] Installing missing frontend dependencies...
+    pushd "%FRONTEND_DIR%"
+    call npm install
+    if errorlevel 1 (
+        popd
+        echo [ERROR] Failed to install frontend dependencies.
+        exit /b 1
+    )
+    popd
 )
 
 if not exist "%LOG_DIR%" (
     mkdir "%LOG_DIR%" >nul 2>nul
 )
 
-netstat -ano 2>nul | findstr /R /C:":27017 " >nul
+set "BACKEND_CMD=node server.js"
+for /f "usebackq delims=" %%C in (`node -e "const p=require(process.argv[1]); const s=p.scripts||{}; console.log(s.start ? 'npm start' : (s.dev ? 'npm run dev' : 'node server.js'));" "%BACKEND_DIR%\package.json"`) do set "BACKEND_CMD=%%C"
+
+set "FRONTEND_CMD=npm run dev"
+for /f "usebackq delims=" %%C in (`node -e "const p=require(process.argv[1]); const s=p.scripts||{}; console.log(s.dev ? 'npm run dev' : (s.start ? 'npm start' : 'npx vite'));" "%FRONTEND_DIR%\package.json"`) do set "FRONTEND_CMD=%%C"
+
+set "BACKEND_PORT=5000"
+if exist "%BACKEND_DIR%\.env" (
+    for /f "usebackq delims=" %%P in (`node -e "const fs=require('fs'); const m=fs.readFileSync(process.argv[1],'utf8').match(/^PORT\s*=\s*(\d+)/m); if(m) console.log(m[1]);" "%BACKEND_DIR%\.env"`) do set "BACKEND_PORT=%%P"
+)
+
+set "FRONTEND_PORT=5173"
+if exist "%FRONTEND_DIR%\vite.config.js" (
+    for /f "usebackq delims=" %%P in (`node -e "const fs=require('fs'); const m=fs.readFileSync(process.argv[1],'utf8').match(/port\s*:\s*(\d+)/); if(m) console.log(m[1]);" "%FRONTEND_DIR%\vite.config.js"`) do set "FRONTEND_PORT=%%P"
+)
+
+set "BACKEND_URL=http://127.0.0.1:%BACKEND_PORT%/health"
+set "FRONTEND_URL=http://localhost:%FRONTEND_PORT%/"
+
+netstat -ano 2>nul | findstr /R /C:":27017 .*LISTENING" >nul
 if errorlevel 1 (
     echo [ERROR] MongoDB is not running on port 27017.
     echo Start MongoDB first, then run ./s.bat again.
     exit /b 1
 )
 
+:check_backend
 node -e "require('http').get('%BACKEND_URL%', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))" >nul 2>nul
 if not errorlevel 1 (
-    echo [INFO] Backend already running at http://localhost:5000
+    echo [INFO] Backend already running at http://localhost:%BACKEND_PORT%
     goto :check_frontend
 )
 
-netstat -ano 2>nul | findstr /R /C:":5000 " >nul
+netstat -ano 2>nul | findstr /R /C:":%BACKEND_PORT% .*LISTENING" >nul
 if not errorlevel 1 (
-    echo [ERROR] Port 5000 is already in use by another process.
+    echo [ERROR] Port %BACKEND_PORT% is already in use by another process.
     exit /b 1
 )
 
-echo Starting TenantOS Backend silently...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=$env:BACKEND_DIR; $l=$env:BACKEND_LOG; Start-Process -FilePath 'cmd.exe' -WorkingDirectory $d -WindowStyle Hidden -ArgumentList ('/d /c npm start > \"' + $l + '\" 2>&1')"
+echo Starting TenantOS Backend ^(%BACKEND_CMD%^)...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=$env:BACKEND_DIR; $l=$env:BACKEND_LOG; $c=$env:BACKEND_CMD; Start-Process -FilePath 'cmd.exe' -WorkingDirectory $d -WindowStyle Hidden -ArgumentList ('/d /c ' + $c + ' > \"' + $l + '\" 2>&1')"
 
 set /a BE_TRIES=0
 :wait_backend
@@ -80,13 +115,15 @@ set /a BE_TRIES+=1
 ping -n 2 127.0.0.1 >nul
 node -e "require('http').get('%BACKEND_URL%', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))" >nul 2>nul
 if not errorlevel 1 (
-    echo [OK] Backend ready at http://localhost:5000 ^(log: logs\backend.log^)
+    echo [OK] Backend ready at http://localhost:%BACKEND_PORT% ^(log: logs\backend.log^)
     goto :check_frontend
 )
 if %BE_TRIES% GEQ 15 (
-    echo [ERROR] Backend failed to start within 15 seconds.
-    echo See logs\backend.log for details:
-    if exist "%BACKEND_LOG%" powershell -NoProfile -Command "Get-Content -Tail 15 -Path $env:BACKEND_LOG"
+    echo [ERROR] Backend failed to respond on %BACKEND_URL% within 15 seconds.
+    if exist "%BACKEND_LOG%" (
+        echo --- Last lines of logs\backend.log ---
+        powershell -NoProfile -Command "Get-Content -Tail 15 -Path $env:BACKEND_LOG"
+    )
     exit /b 1
 )
 goto :wait_backend
@@ -94,19 +131,18 @@ goto :wait_backend
 :check_frontend
 node -e "require('http').get('%FRONTEND_URL%', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))" >nul 2>nul
 if not errorlevel 1 (
-    echo [INFO] Frontend already running at %FRONTEND_URL% ^(skipping duplicate launch and tab^)
-    goto :done
+    echo [INFO] Frontend already running at %FRONTEND_URL% ^(skipping duplicate launch^)
+    goto :open_browser
 )
 
-netstat -ano 2>nul | findstr /R /C:":5173 " >nul
+netstat -ano 2>nul | findstr /R /C:":%FRONTEND_PORT% .*LISTENING" >nul
 if not errorlevel 1 (
-    echo [ERROR] Port 5173 is in use, but %FRONTEND_URL% is not responding.
+    echo [ERROR] Port %FRONTEND_PORT% is in use, but %FRONTEND_URL% is not responding.
     exit /b 1
 )
 
-echo Starting TenantOS Frontend silently...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=$env:FRONTEND_DIR; $l=$env:FRONTEND_LOG; Start-Process -FilePath 'cmd.exe' -WorkingDirectory $d -WindowStyle Hidden -ArgumentList ('/d /c npm run dev > \"' + $l + '\" 2>&1')"
-set "OPEN_BROWSER=1"
+echo Starting TenantOS Frontend ^(%FRONTEND_CMD%^)...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=$env:FRONTEND_DIR; $l=$env:FRONTEND_LOG; $c=$env:FRONTEND_CMD; Start-Process -FilePath 'cmd.exe' -WorkingDirectory $d -WindowStyle Hidden -ArgumentList ('/d /c ' + $c + ' > \"' + $l + '\" 2>&1')"
 
 set /a FE_TRIES=0
 :wait_frontend
@@ -115,24 +151,31 @@ ping -n 2 127.0.0.1 >nul
 node -e "require('http').get('%FRONTEND_URL%', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))" >nul 2>nul
 if not errorlevel 1 (
     echo [OK] Frontend ready at %FRONTEND_URL% ^(log: logs\frontend.log^)
-    if "%OPEN_BROWSER%"=="1" (
-        echo Opening %FRONTEND_URL% in your default browser...
-        start "" "%FRONTEND_URL%"
-    )
-    goto :done
+    goto :open_browser
 )
 if %FE_TRIES% GEQ 30 (
-    echo [ERROR] Frontend failed to start within 30 seconds.
-    echo See logs\frontend.log for details:
-    if exist "%FRONTEND_LOG%" powershell -NoProfile -Command "Get-Content -Tail 15 -Path $env:FRONTEND_LOG"
+    echo [ERROR] Frontend failed to respond on %FRONTEND_URL% within 30 seconds.
+    if exist "%FRONTEND_LOG%" (
+        echo --- Last lines of logs\frontend.log ---
+        powershell -NoProfile -Command "Get-Content -Tail 15 -Path $env:FRONTEND_LOG"
+    )
     exit /b 1
 )
 goto :wait_frontend
 
-:done
+:open_browser
+echo Opening %FRONTEND_URL% in your default browser...
+start "" "%FRONTEND_URL%"
+
 echo.
-echo   Backend : http://localhost:5000 ^(logs\backend.log^)
-echo   Frontend: http://localhost:5173/ ^(logs\frontend.log^)
+echo ==================================================
+echo   TenantOS Services Ready
+echo ==================================================
+echo   Backend  : http://localhost:%BACKEND_PORT% ^(logs\backend.log^)
+echo   Frontend : %FRONTEND_URL% ^(logs\frontend.log^)
+echo   Tenant A : http://company-a.localhost:%FRONTEND_PORT%/
+echo   Tenant B : http://company-b.localhost:%FRONTEND_PORT%/
+echo ==================================================
 echo.
 endlocal
 exit /b 0

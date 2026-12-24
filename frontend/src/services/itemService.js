@@ -28,62 +28,102 @@ function handleRequestError(error, fallbackMessage) {
     throw new Error(fallbackMessage);
 }
 
-export const fetchItems = async () => {
+export const fetchProjects = async ({ search, status, priority, page = 1, limit = 6 } = {}) => {
     try {
-        const response = await axios.get(`${getApiBaseUrl()}/items`, {
+        const params = { page, limit };
+        if (typeof search === 'string' && search.trim()) {
+            params.search = search.trim();
+        }
+        if (status && status !== 'all') {
+            params.status = status;
+        }
+        if (priority && priority !== 'all') {
+            params.priority = priority;
+        }
+
+        const response = await axios.get(`${getApiBaseUrl()}/projects`, {
+            params,
             headers: getAuthHeaders(),
             timeout: REQUEST_TIMEOUT,
         });
 
-        return Array.isArray(response.data?.items) ? response.data.items : [];
+        return {
+            total: response.data?.total ?? 0,
+            page: response.data?.page ?? page,
+            limit: response.data?.limit ?? limit,
+            totalPages: response.data?.totalPages ?? 0,
+            projects: Array.isArray(response.data?.projects) ? response.data.projects : [],
+        };
     } catch (error) {
-        handleRequestError(error, 'Failed to fetch workspace items.');
+        handleRequestError(error, 'Failed to fetch projects.');
     }
 };
 
-export const createItem = async (payload) => {
-    try {
-        const response = await axios.post(`${getApiBaseUrl()}/items`, payload, {
-            headers: getAuthHeaders(),
-            timeout: REQUEST_TIMEOUT,
-        });
-
-        return response.data?.item ?? response.data;
-    } catch (error) {
-        handleRequestError(error, 'Failed to create workspace item.');
-    }
-};
-
-export const updateItem = async (id, payload) => {
+export const fetchProjectById = async (id) => {
     if (!id) {
-        throw new Error('Item ID is required.');
+        throw new Error('Project ID is required.');
     }
 
     try {
-        const response = await axios.patch(`${getApiBaseUrl()}/items/${id}`, payload, {
+        const response = await axios.get(`${getApiBaseUrl()}/projects/${id}`, {
             headers: getAuthHeaders(),
             timeout: REQUEST_TIMEOUT,
         });
 
-        return response.data?.item ?? response.data;
+        return response.data?.project ?? null;
     } catch (error) {
-        handleRequestError(error, 'Failed to update workspace item.');
+        handleRequestError(error, 'Failed to load project details.');
     }
 };
 
-export const deleteItem = async (id) => {
+export const createProject = async (payload) => {
+    try {
+        const response = await axios.post(`${getApiBaseUrl()}/projects`, payload, {
+            headers: getAuthHeaders(),
+            timeout: REQUEST_TIMEOUT,
+        });
+
+        return response.data?.project ?? response.data;
+    } catch (error) {
+        handleRequestError(error, 'Failed to create project.');
+    }
+};
+
+export const updateProject = async (id, payload) => {
     if (!id) {
-        throw new Error('Item ID is required.');
+        throw new Error('Project ID is required.');
     }
 
     try {
-        const response = await axios.delete(`${getApiBaseUrl()}/items/${id}`, {
+        const response = await axios.put(`${getApiBaseUrl()}/projects/${id}`, payload, {
+            headers: getAuthHeaders(),
+            timeout: REQUEST_TIMEOUT,
+        });
+
+        return response.data?.project ?? response.data;
+    } catch (error) {
+        handleRequestError(error, 'Failed to update project.');
+    }
+};
+
+export const deleteProject = async (id) => {
+    if (!id) {
+        throw new Error('Project ID is required.');
+    }
+
+    try {
+        const response = await axios.delete(`${getApiBaseUrl()}/projects/${id}`, {
             headers: getAuthHeaders(),
             timeout: REQUEST_TIMEOUT,
         });
 
         return response.data;
     } catch (error) {
-        handleRequestError(error, 'Failed to delete workspace item.');
+        handleRequestError(error, 'Failed to delete project.');
     }
 };
+
+export const fetchItems = async () => (await fetchProjects()).projects;
+export const createItem = createProject;
+export const updateItem = updateProject;
+export const deleteItem = deleteProject;

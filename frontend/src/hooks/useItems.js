@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-    fetchItems as fetchItemsApi,
-    createItem,
-    updateItem,
-    deleteItem,
+    fetchProjects as fetchProjectsApi,
+    fetchProjectById,
+    createProject,
+    updateProject,
+    deleteProject,
 } from '../services/itemService';
 
 const STATUS_ORDER = ['todo', 'in-progress', 'done'];
@@ -21,15 +22,12 @@ function getItemId(item) {
 }
 
 function getErrorMessage(error, fallbackMessage) {
-    return (
-        error?.response?.data?.message ||
-        error?.message ||
-        fallbackMessage
-    );
+    return error?.response?.data?.message || error?.message || fallbackMessage;
 }
 
 export function useItems() {
     const [items, setItems] = useState([]);
+    const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 6, totalPages: 0 });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const isMountedRef = useRef(true);
@@ -41,21 +39,26 @@ export function useItems() {
         };
     }, []);
 
-    const fetchItems = useCallback(async () => {
+    const fetchItems = useCallback(async (query = {}) => {
         setLoading(true);
         setError(null);
 
         try {
-            const fetched = await fetchItemsApi();
-            const normalized = Array.isArray(fetched) ? fetched : [];
+            const result = await fetchProjectsApi(query);
 
             if (isMountedRef.current) {
-                setItems(normalized);
+                setItems(result.projects);
+                setPagination({
+                    total: result.total,
+                    page: result.page,
+                    limit: result.limit,
+                    totalPages: result.totalPages,
+                });
             }
 
-            return normalized;
+            return result;
         } catch (err) {
-            const message = getErrorMessage(err, 'Failed to load workspace items.');
+            const message = getErrorMessage(err, 'Failed to load workspace projects.');
             if (isMountedRef.current) {
                 setError(message);
             }
@@ -67,19 +70,59 @@ export function useItems() {
         }
     }, []);
 
+    const getProjectDetails = useCallback(async (id) => {
+        setError(null);
+        try {
+            return await fetchProjectById(id);
+        } catch (err) {
+            const message = getErrorMessage(err, 'Failed to fetch project details.');
+            if (isMountedRef.current) {
+                setError(message);
+            }
+            return null;
+        }
+    }, []);
+
     const addItem = useCallback(async (payload) => {
         setError(null);
 
         try {
-            const created = await createItem(payload);
+            const created = await createProject(payload);
 
             if (created && isMountedRef.current) {
-                setItems((prev) => [...prev, created]);
+                setItems((prev) => [created, ...prev]);
+                setPagination((prev) => ({
+                    ...prev,
+                    total: prev.total + 1,
+                    totalPages: Math.ceil((prev.total + 1) / (prev.limit || 6)),
+                }));
             }
 
             return created;
         } catch (err) {
-            const message = getErrorMessage(err, 'Failed to create item.');
+            const message = getErrorMessage(err, 'Failed to create project.');
+            if (isMountedRef.current) {
+                setError(message);
+            }
+            return null;
+        }
+    }, []);
+
+    const editItem = useCallback(async (id, payload) => {
+        setError(null);
+
+        try {
+            const updated = await updateProject(id, payload);
+
+            if (updated && isMountedRef.current) {
+                setItems((prev) =>
+                    prev.map((item) => (getItemId(item) === id ? updated : item))
+                );
+            }
+
+            return updated;
+        } catch (err) {
+            const message = getErrorMessage(err, 'Failed to update project.');
             if (isMountedRef.current) {
                 setError(message);
             }
@@ -90,55 +133,40 @@ export function useItems() {
     const toggleStatus = useCallback(
         async (id) => {
             const targetItem = items.find((item) => getItemId(item) === id);
-
             if (!targetItem) {
                 if (isMountedRef.current) {
-                    setError('Item not found.');
+                    setError('Project not found.');
                 }
                 return null;
             }
 
             const nextStatus = getNextStatus(targetItem.status);
-            setError(null);
-
-            try {
-                const updated = await updateItem(id, { status: nextStatus });
-
-                if (isMountedRef.current) {
-                    setItems((prev) =>
-                        prev.map((item) =>
-                            getItemId(item) === id
-                                ? { ...item, ...(updated || { status: nextStatus }) }
-                                : item
-                        )
-                    );
-                }
-
-                return updated;
-            } catch (err) {
-                const message = getErrorMessage(err, 'Failed to update item status.');
-                if (isMountedRef.current) {
-                    setError(message);
-                }
-                return null;
-            }
+            return editItem(id, { status: nextStatus });
         },
-        [items]
+        [items, editItem]
     );
 
     const removeItem = useCallback(async (id) => {
         setError(null);
 
         try {
-            await deleteItem(id);
+            await deleteProject(id);
 
             if (isMountedRef.current) {
                 setItems((prev) => prev.filter((item) => getItemId(item) !== id));
+                setPagination((prev) => {
+                    const nextTotal = Math.max(0, prev.total - 1);
+                    return {
+                        ...prev,
+                        total: nextTotal,
+                        totalPages: Math.ceil(nextTotal / (prev.limit || 6)),
+                    };
+                });
             }
 
             return true;
         } catch (err) {
-            const message = getErrorMessage(err, 'Failed to delete item.');
+            const message = getErrorMessage(err, 'Failed to delete project.');
             if (isMountedRef.current) {
                 setError(message);
             }
@@ -148,10 +176,13 @@ export function useItems() {
 
     return {
         items,
+        pagination,
         loading,
         error,
         fetchItems,
+        getProjectDetails,
         addItem,
+        editItem,
         toggleStatus,
         removeItem,
     };

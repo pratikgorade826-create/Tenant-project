@@ -1,13 +1,25 @@
-
 import axios from 'axios';
-import { getApiBaseUrl } from '../config/api';
+import {
+    getApiBaseUrl,
+    getHostSubdomain,
+    setActiveSubdomain,
+    clearActiveSubdomain,
+} from '../config/api';
 
 const TOKEN_KEY = 'tenantos_jwt';
 
-export const loginUser = async (email, password) => {
+export const loginUser = async (email, password, subdomain) => {
+    const resolvedSubdomain =
+        (typeof subdomain === 'string' && subdomain.trim().toLowerCase()) ||
+        getHostSubdomain();
+
+    if (!resolvedSubdomain) {
+        throw new Error('Company subdomain is required to sign in.');
+    }
+
     try {
         const response = await axios.post(
-            `${getApiBaseUrl()}/auth/login`,
+            `${getApiBaseUrl(resolvedSubdomain)}/auth/login`,
             { email, password },
             { timeout: 5000 }
         );
@@ -21,6 +33,7 @@ export const loginUser = async (email, password) => {
             typeof localStorage !== 'undefined'
         ) {
             localStorage.setItem(TOKEN_KEY, token.trim());
+            setActiveSubdomain(data?.tenant?.subdomain || resolvedSubdomain);
         }
 
         return data;
@@ -61,7 +74,7 @@ export const getAuthHeaders = () => {
 
     if (typeof token === 'string' && token.trim()) {
         return {
-            Authorization: `Bearer ${token.trim()}`
+            Authorization: `Bearer ${token.trim()}`,
         };
     }
 
@@ -72,25 +85,26 @@ export const logoutUser = () => {
     if (typeof localStorage !== 'undefined') {
         localStorage.removeItem(TOKEN_KEY);
     }
+    clearActiveSubdomain();
 };
 
-// Axios response interceptor: handle expired or rejected authentication
 axios.interceptors.response.use(
-    (response) => {
-        // Return successful responses normally
-        return response;
-    },
+    (response) => response,
     (error) => {
         const status = error.response?.status;
         const requestUrl = error.config?.url || '';
-        const isTenantContextRequest = requestUrl.includes('/tenant/me');
+        const isPublicOrAuthRequest =
+            requestUrl.includes('/tenant/me') ||
+            requestUrl.includes('/auth/login') ||
+            requestUrl.includes('/admin/tenants');
 
-        // Automatically log out when the server returns 401 or 403 for auth/resource calls
-        // (skip /tenant/me so suspended workspaces display the 403 screen instead of redirecting)
-        if (status === 401 || (status === 403 && !isTenantContextRequest)) {
+        if ((status === 401 || status === 403) && !isPublicOrAuthRequest) {
             logoutUser();
+            if (typeof localStorage !== 'undefined') {
+                localStorage.removeItem('tenantos_user');
+                localStorage.removeItem('tenantos_tenant');
+            }
 
-            // Redirect the user to the login page
             if (
                 typeof window !== 'undefined' &&
                 window.location.pathname !== '/login'

@@ -45,6 +45,8 @@ function Navbar({
   logoUrl = '',
   tenantName = '',
   primaryColor,
+  userEmail = '',
+  onLogout,
 }) {
   const branding = useBranding();
 
@@ -99,11 +101,21 @@ function Navbar({
           <button
             type="button"
             className="navbar__avatar"
-            aria-label="User profile"
-            title="User profile"
+            aria-label={userEmail ? `Signed in as ${userEmail}` : 'User profile'}
+            title={userEmail || 'User profile'}
           >
             <UserAvatarIcon />
           </button>
+
+          {typeof onLogout === 'function' && (
+            <button
+              type="button"
+              className="navbar__logout"
+              onClick={onLogout}
+            >
+              Logout
+            </button>
+          )}
         </div>
       </nav>
     </header>

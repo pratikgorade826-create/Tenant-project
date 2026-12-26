@@ -78,9 +78,8 @@ if not exist "%FRONTEND_DIR%\.env" (
     exit /b 1
 )
 
-node -e "const env = require(process.argv[1]); env.validateBackendEnv({ requireJwtSecret: true });" "%BACKEND_DIR%\config\env.js"
+node -e "const fs=require('fs'), crypto=require('crypto'), env=require(process.argv[1]); const envPath=env.BACKEND_ENV_PATH; if(fs.existsSync(envPath)){const raw=fs.readFileSync(envPath,'utf8'); if(/^JWT_SECRET\s*=\s*(replace_with_a_strong_random_secret)?\s*$/m.test(raw)){const secret=crypto.randomBytes(32).toString('hex'); const updated=raw.replace(/^JWT_SECRET\s*=\s*(replace_with_a_strong_random_secret)?\s*$/m, 'JWT_SECRET='+secret); fs.writeFileSync(envPath, updated, 'utf8'); console.log('[INFO] Generated a strong random JWT_SECRET in backend\\.env');}} try{env.validateBackendEnv({requireJwtSecret:true});}catch(e){console.error('[ERROR] '+e.message); process.exit(1);}" "%BACKEND_DIR%\config\env.js"
 if errorlevel 1 (
-    echo [ERROR] Backend environment validation failed. Fix backend\.env and try again.
     exit /b 1
 )
 

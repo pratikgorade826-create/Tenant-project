@@ -1,27 +1,28 @@
 const mongoose = require('mongoose');
+const { loadBackendEnv, buildTenantMongoUri } = require('./env');
 
 const connectionCache = new Map();
 
 const getTenantDb = (dbName) => {
-    if (!dbName) {
+    loadBackendEnv();
+
+    if (!dbName || typeof dbName !== 'string' || !dbName.trim()) {
         throw new Error('Tenant dbName is required');
     }
 
-    if (connectionCache.has(dbName)) {
-        return connectionCache.get(dbName);
+    const cleanDbName = dbName.trim();
+    if (connectionCache.has(cleanDbName)) {
+        return connectionCache.get(cleanDbName);
     }
 
-    const baseUri = process.env.MONGO_BASE_URI ||
-        'mongodb://127.0.0.1:27017';
-
     const tenantConn = mongoose.createConnection(
-        `${baseUri}/${dbName}`,
+        buildTenantMongoUri(cleanDbName),
         {
             maxPoolSize: 10
         }
     );
 
-    connectionCache.set(dbName, tenantConn);
+    connectionCache.set(cleanDbName, tenantConn);
 
     return tenantConn;
 };

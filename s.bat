@@ -63,6 +63,27 @@ if not exist "%FRONTEND_DIR%\node_modules" (
     popd
 )
 
+if not exist "%BACKEND_DIR%\.env" (
+    echo [ERROR] Missing backend environment file: "%BACKEND_DIR%\.env"
+    echo Create it from the template before starting TenantOS:
+    echo   copy backend\.env.example backend\.env
+    echo Then set a strong JWT_SECRET and verify MONGO_URI inside backend\.env.
+    exit /b 1
+)
+
+if not exist "%FRONTEND_DIR%\.env" (
+    echo [ERROR] Missing frontend environment file: "%FRONTEND_DIR%\.env"
+    echo Create it from the template before starting TenantOS:
+    echo   copy frontend\.env.example frontend\.env
+    exit /b 1
+)
+
+node -e "const env = require(process.argv[1]); env.validateBackendEnv({ requireJwtSecret: true });" "%BACKEND_DIR%\config\env.js"
+if errorlevel 1 (
+    echo [ERROR] Backend environment validation failed. Fix backend\.env and try again.
+    exit /b 1
+)
+
 if not exist "%LOG_DIR%" (
     mkdir "%LOG_DIR%" >nul 2>nul
 )
@@ -74,9 +95,7 @@ set "FRONTEND_CMD=npm run dev"
 for /f "usebackq delims=" %%C in (`node -e "const p=require(process.argv[1]); const s=p.scripts||{}; console.log(s.dev ? 'npm run dev' : (s.start ? 'npm start' : 'npx vite'));" "%FRONTEND_DIR%\package.json"`) do set "FRONTEND_CMD=%%C"
 
 set "BACKEND_PORT=5000"
-if exist "%BACKEND_DIR%\.env" (
-    for /f "usebackq delims=" %%P in (`node -e "const fs=require('fs'); const m=fs.readFileSync(process.argv[1],'utf8').match(/^PORT\s*=\s*(\d+)/m); if(m) console.log(m[1]);" "%BACKEND_DIR%\.env"`) do set "BACKEND_PORT=%%P"
-)
+for /f "usebackq delims=" %%P in (`node -e "const env=require(process.argv[1]); console.log(env.validateBackendEnv({ requireJwtSecret: true }).port);" "%BACKEND_DIR%\config\env.js"`) do set "BACKEND_PORT=%%P"
 
 set "FRONTEND_PORT=5173"
 if exist "%FRONTEND_DIR%\vite.config.js" (
@@ -86,10 +105,8 @@ if exist "%FRONTEND_DIR%\vite.config.js" (
 set "BACKEND_URL=http://127.0.0.1:%BACKEND_PORT%/health"
 set "FRONTEND_URL=http://localhost:%FRONTEND_PORT%/"
 
-netstat -ano 2>nul | findstr /R /C:":27017 .*LISTENING" >nul
+node -e "const net=require('net'); const env=require(process.argv[1]); const uri=env.getMongoUri(); if(/^mongodb\+srv:\/\//i.test(uri)){console.log('[INFO] Using mongodb+srv:// remote cluster.'); process.exit(0);} const m=uri.match(/^mongodb:\/\/(?:[^@\/]+@)?([^:\/?,]+)(?::(\d+))?/i); const host=(m&&m[1])||'127.0.0.1'; const port=Number((m&&m[2])||27017); const sock=net.connect({host,port,timeout:2500},()=>{sock.destroy(); process.exit(0);}); const fail=(msg)=>{console.error('[ERROR] Cannot reach MongoDB at '+host+':'+port+' ('+msg+').'); console.error('Start MongoDB (e.g. net start MongoDB) or update MONGO_URI in backend\\.env, then run ./s.bat again.'); process.exit(1);}; sock.on('timeout',()=>{sock.destroy(); fail('connection timed out');}); sock.on('error',(err)=>fail(err.code||err.message));" "%BACKEND_DIR%\config\env.js"
 if errorlevel 1 (
-    echo [ERROR] MongoDB is not running on port 27017.
-    echo Start MongoDB first, then run ./s.bat again.
     exit /b 1
 )
 
@@ -165,7 +182,10 @@ goto :wait_frontend
 
 :open_browser
 echo Opening %FRONTEND_URL% in your default browser...
-start "" "%FRONTEND_URL%"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process '%FRONTEND_URL%'" >nul 2>nul
+if errorlevel 1 (
+    start "" "%FRONTEND_URL%"
+)
 
 echo.
 echo ==================================================

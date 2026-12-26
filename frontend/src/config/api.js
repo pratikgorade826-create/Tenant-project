@@ -47,6 +47,10 @@ export const getAdminApiBaseUrl = () => {
     if (typeof configured === 'string' && configured.trim()) {
         return configured.trim().replace(/\/$/, '');
     }
+    if (typeof window !== 'undefined' && window.location?.hostname) {
+        const { protocol, hostname } = window.location;
+        return `${protocol}//${hostname}:5000/api`;
+    }
     return 'http://localhost:5000/api';
 };
 

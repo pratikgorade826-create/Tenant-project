@@ -32,4 +32,7 @@ const tenantUserSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+tenantUserSchema.index({ email: 1 }, { unique: true });
+
 module.exports = { tenantUserSchema };
+

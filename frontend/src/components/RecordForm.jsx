@@ -1,13 +1,26 @@
 
 import { useState } from 'react';
 
-export default function RecordForm() {
+export default function RecordForm({ onCreate }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('general');
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    await onCreate({
+      title: title.trim(),
+      description: description.trim(),
+      category
+    });
+
+    setTitle('');
+    setDescription('');
+  };
+
   return (
-    <form className="record-form">
+    <form className="record-form" onSubmit={handleSubmit}>
       <input
         type="text"
         placeholder="Record title..."

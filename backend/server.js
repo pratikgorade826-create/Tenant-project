@@ -7,6 +7,7 @@ const connectDB = require('./config/db');
 const tenantContextRoutes = require('./routes/tenantContextRoutes');
 const tenantDashboardRoutes = require('./routes/tenantDashboardRoutes');
 const tenantRecordRoutes = require('./routes/tenantRecordRoutes');
+const tenantAuditRoutes = require('./routes/tenantAuditRoutes');
 const adminTenantRoutes = require('./routes/adminTenantRoutes');
 const projectRoutes = require('./routes/projectRoutes');
 const authRoutes = require('./routes/authRoutes');
@@ -36,6 +37,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/tenant', tenantContextRoutes);
 app.use('/api/tenant', tenantDashboardRoutes);
 app.use('/api/tenant/records', tenantRecordRoutes);
+app.use('/api/tenant/audit-logs', tenantAuditRoutes);
 app.use('/api/admin/tenants', adminTenantRoutes);
 app.use('/api/projects', projectRoutes);
 

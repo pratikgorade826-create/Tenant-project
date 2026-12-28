@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getActiveSubdomain } from '../config/api';
-import { getStoredToken, loginUser, logoutUser } from '../services/authService';
+import { getStoredToken, loginUser, registerUser, logoutUser } from '../services/authService';
 
 const USER_KEY = 'tenantos_user';
 const TENANT_KEY = 'tenantos_tenant';
@@ -46,33 +46,53 @@ export function useAuth() {
     const [tenantContext, setTenantContext] = useState(() => readStoredJson(TENANT_KEY));
     const [authError, setAuthError] = useState(null);
 
+    const persistSession = (data) => {
+        const authenticatedUser = extractUser(data);
+        const authenticatedTenant = data?.tenant && typeof data.tenant === 'object' ? data.tenant : null;
+
+        if (typeof localStorage !== 'undefined') {
+            if (authenticatedUser) {
+                localStorage.setItem(USER_KEY, JSON.stringify(authenticatedUser));
+            }
+            if (authenticatedTenant) {
+                localStorage.setItem(TENANT_KEY, JSON.stringify(authenticatedTenant));
+            }
+        }
+
+        setUser(authenticatedUser);
+        if (authenticatedTenant) {
+            setTenantContext(authenticatedTenant);
+        }
+        return data;
+    };
+
     const signIn = async (email, password, subdomain) => {
         setAuthError(null);
 
         try {
             const data = await loginUser(subdomain, email, password);
-            const authenticatedUser = extractUser(data);
-            const authenticatedTenant = data?.tenant && typeof data.tenant === 'object' ? data.tenant : null;
-
-            if (typeof localStorage !== 'undefined') {
-                if (authenticatedUser) {
-                    localStorage.setItem(USER_KEY, JSON.stringify(authenticatedUser));
-                }
-                if (authenticatedTenant) {
-                    localStorage.setItem(TENANT_KEY, JSON.stringify(authenticatedTenant));
-                }
-            }
-
-            setUser(authenticatedUser);
-            if (authenticatedTenant) {
-                setTenantContext(authenticatedTenant);
-            }
-            return data;
+            return persistSession(data);
         } catch (error) {
             const message =
                 error?.response?.data?.message ||
                 error?.message ||
                 'Authentication failed. Please try again.';
+            setAuthError(message);
+            return null;
+        }
+    };
+
+    const signUp = async (name, email, password, subdomain) => {
+        setAuthError(null);
+
+        try {
+            const data = await registerUser(subdomain, name, email, password);
+            return persistSession(data);
+        } catch (error) {
+            const message =
+                error?.response?.data?.message ||
+                error?.message ||
+                'Signup failed. Please try again.';
             setAuthError(message);
             return null;
         }
@@ -97,6 +117,7 @@ export function useAuth() {
         authError,
         setAuthError,
         signIn,
+        signUp,
         signOut,
     };
 }

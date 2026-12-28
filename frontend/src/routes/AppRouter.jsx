@@ -22,7 +22,7 @@ const FALLBACK_TENANT = {
 
 export default function AppRouter() {
     const { tenant, loading, error } = useTenant();
-    const { user, tenantContext, authError, signIn, signOut } = useAuth();
+    const { user, tenantContext, authError, setAuthError, signIn, signUp, signOut } = useAuth();
 
     if (loading) {
         return <Loading />;
@@ -36,6 +36,19 @@ export default function AppRouter() {
 
     const handleLogin = async (formData) => {
         return await signIn(formData.email, formData.password, formData.subdomain);
+    };
+
+    const handleSignUp = async (formData) => {
+        return await signUp(
+            formData.name,
+            formData.email,
+            formData.password,
+            formData.subdomain
+        );
+    };
+
+    const handleClearAuthError = () => {
+        setAuthError(null);
     };
 
     return (
@@ -55,6 +68,8 @@ export default function AppRouter() {
                                 <Login
                                     tenant={activeTenant}
                                     onSubmit={handleLogin}
+                                    onSignUp={handleSignUp}
+                                    onClearAuthError={handleClearAuthError}
                                     authError={authError}
                                 />
                             )

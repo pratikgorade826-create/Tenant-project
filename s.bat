@@ -52,7 +52,34 @@ if not exist "%BACKEND_DIR%\node_modules" (
 )
 
 if not exist "%FRONTEND_DIR%\node_modules" (
-    echo [ERROR] Frontend dependencies missing. Run: cd /d "%FRONTEND_DIR%" ^&^& npm install
+    echo [INFO] Installing missing frontend dependencies...
+    pushd "%FRONTEND_DIR%"
+    call npm install
+    if errorlevel 1 (
+        popd
+        echo [ERROR] Failed to install frontend dependencies.
+        exit /b 1
+    )
+    popd
+)
+
+if not exist "%BACKEND_DIR%\.env" (
+    echo [ERROR] Missing backend environment file: "%BACKEND_DIR%\.env"
+    echo Create it from the template before starting TenantOS:
+    echo   copy backend\.env.example backend\.env
+    echo Then set a strong JWT_SECRET and verify MONGO_URI inside backend\.env.
+    exit /b 1
+)
+
+if not exist "%FRONTEND_DIR%\.env" (
+    echo [ERROR] Missing frontend environment file: "%FRONTEND_DIR%\.env"
+    echo Create it from the template before starting TenantOS:
+    echo   copy frontend\.env.example frontend\.env
+    exit /b 1
+)
+
+node -e "const fs=require('fs'), crypto=require('crypto'), env=require(process.argv[1]); const envPath=env.BACKEND_ENV_PATH; if(fs.existsSync(envPath)){const raw=fs.readFileSync(envPath,'utf8'); if(/^JWT_SECRET\s*=\s*(replace_with_a_strong_random_secret)?\s*$/m.test(raw)){const secret=crypto.randomBytes(32).toString('hex'); const updated=raw.replace(/^JWT_SECRET\s*=\s*(replace_with_a_strong_random_secret)?\s*$/m, 'JWT_SECRET='+secret); fs.writeFileSync(envPath, updated, 'utf8'); console.log('[INFO] Generated a strong random JWT_SECRET in backend\\.env');}} try{env.validateBackendEnv({requireJwtSecret:true});}catch(e){console.error('[ERROR] '+e.message); process.exit(1);}" "%BACKEND_DIR%\config\env.js"
+if errorlevel 1 (
     exit /b 1
 )
 
@@ -60,7 +87,24 @@ if not exist "%LOG_DIR%" (
     mkdir "%LOG_DIR%" >nul 2>nul
 )
 
-netstat -ano 2>nul | findstr /R /C:":27017 " >nul
+set "BACKEND_CMD=node server.js"
+for /f "usebackq delims=" %%C in (`node -e "const p=require(process.argv[1]); const s=p.scripts||{}; console.log(s.start ? 'npm start' : (s.dev ? 'npm run dev' : 'node server.js'));" "%BACKEND_DIR%\package.json"`) do set "BACKEND_CMD=%%C"
+
+set "FRONTEND_CMD=npm run dev"
+for /f "usebackq delims=" %%C in (`node -e "const p=require(process.argv[1]); const s=p.scripts||{}; console.log(s.dev ? 'npm run dev' : (s.start ? 'npm start' : 'npx vite'));" "%FRONTEND_DIR%\package.json"`) do set "FRONTEND_CMD=%%C"
+
+set "BACKEND_PORT=5000"
+for /f "usebackq delims=" %%P in (`node -e "const env=require(process.argv[1]); console.log(env.validateBackendEnv({ requireJwtSecret: true }).port);" "%BACKEND_DIR%\config\env.js"`) do set "BACKEND_PORT=%%P"
+
+set "FRONTEND_PORT=5173"
+if exist "%FRONTEND_DIR%\vite.config.js" (
+    for /f "usebackq delims=" %%P in (`node -e "const fs=require('fs'); const m=fs.readFileSync(process.argv[1],'utf8').match(/port\s*:\s*(\d+)/); if(m) console.log(m[1]);" "%FRONTEND_DIR%\vite.config.js"`) do set "FRONTEND_PORT=%%P"
+)
+
+set "BACKEND_URL=http://127.0.0.1:%BACKEND_PORT%/health"
+set "FRONTEND_URL=http://localhost:%FRONTEND_PORT%/"
+
+node -e "const net=require('net'); const env=require(process.argv[1]); const uri=env.getMongoUri(); if(/^mongodb\+srv:\/\//i.test(uri)){console.log('[INFO] Using mongodb+srv:// remote cluster.'); process.exit(0);} const m=uri.match(/^mongodb:\/\/(?:[^@\/]+@)?([^:\/?,]+)(?::(\d+))?/i); const host=(m&&m[1])||'127.0.0.1'; const port=Number((m&&m[2])||27017); const sock=net.connect({host,port,timeout:2500},()=>{sock.destroy(); process.exit(0);}); const fail=(msg)=>{console.error('[ERROR] Cannot reach MongoDB at '+host+':'+port+' ('+msg+').'); console.error('Start MongoDB (e.g. net start MongoDB) or update MONGO_URI in backend\\.env, then run ./s.bat again.'); process.exit(1);}; sock.on('timeout',()=>{sock.destroy(); fail('connection timed out');}); sock.on('error',(err)=>fail(err.code||err.message));" "%BACKEND_DIR%\config\env.js"
 if errorlevel 1 (
     exit /b 1
 )
@@ -135,7 +179,28 @@ if %FE_TRIES% GEQ 30 (
 )
 goto :wait_frontend
 
-:done
+:open_browser
+set "CHROME_EXE="
+if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "CHROME_EXE=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
+if not defined CHROME_EXE if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" set "CHROME_EXE=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"
+if not defined CHROME_EXE if exist "%LocalAppData%\Google\Chrome\Application\chrome.exe" set "CHROME_EXE=%LocalAppData%\Google\Chrome\Application\chrome.exe"
+
+if defined CHROME_EXE (
+    echo Opening %FRONTEND_URL% in Google Chrome...
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath $env:CHROME_EXE -ArgumentList $env:FRONTEND_URL" >nul 2>nul
+    if errorlevel 1 start "" "%CHROME_EXE%" "%FRONTEND_URL%"
+    goto :services_ready
+)
+
+echo Opening %FRONTEND_URL% in Google Chrome...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath 'chrome.exe' -ArgumentList $env:FRONTEND_URL" >nul 2>nul
+if not errorlevel 1 goto :services_ready
+
+echo [WARN] Google Chrome not found. Falling back to your default browser...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath $env:FRONTEND_URL" >nul 2>nul
+if errorlevel 1 start "" "%FRONTEND_URL%"
+
+:services_ready
 echo.
 echo ==================================================
 echo   TenantOS Services Ready

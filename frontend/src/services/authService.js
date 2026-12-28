@@ -83,6 +83,7 @@ const handleAuthResponseError = (error, subdomain) => {
     const isPublicOrAuthRequest =
         requestUrl.includes('/tenant/me') ||
         requestUrl.includes('/auth/login') ||
+        requestUrl.includes('/auth/register') ||
         requestUrl.includes('/admin/tenants');
 
     if ((status === 401 || status === 403) && !isPublicOrAuthRequest) {
@@ -141,6 +142,41 @@ export const createAuthClient = (subdomain) => {
     return client;
 };
 
+const persistAuthToken = (data, fallbackSubdomain) => {
+    const token = data?.token || data?.accessToken || data?.jwt;
+
+    if (typeof token === 'string' && token.trim()) {
+        const targetSubdomain = normalizeSubdomain(data?.tenant?.subdomain) || fallbackSubdomain;
+        setStoredToken(targetSubdomain, token);
+        setActiveSubdomain(targetSubdomain);
+    }
+};
+
+const enrichAuthError = (error, timeoutMessage) => {
+    const backendMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error;
+
+    if (backendMessage) {
+        const enrichedError = new Error(backendMessage);
+        enrichedError.status = error.response.status;
+        enrichedError.response = error.response;
+        throw enrichedError;
+    }
+
+    if (
+        error.code === 'ECONNABORTED' ||
+        error.message?.toLowerCase().includes('timeout')
+    ) {
+        const timeoutError = new Error(timeoutMessage);
+        timeoutError.status = 408;
+        timeoutError.code = error.code;
+        throw timeoutError;
+    }
+
+    throw error;
+};
+
 export const loginUser = async (subdomain, email, password) => {
     const resolvedSubdomain =
         normalizeSubdomain(subdomain) || getHostSubdomain();
@@ -154,40 +190,36 @@ export const loginUser = async (subdomain, email, password) => {
         const response = await client.post('/auth/login', { email, password });
 
         const data = response.data;
-        const token = data?.token || data?.accessToken || data?.jwt;
-
-        if (typeof token === 'string' && token.trim()) {
-            const targetSubdomain = normalizeSubdomain(data?.tenant?.subdomain) || resolvedSubdomain;
-            setStoredToken(targetSubdomain, token);
-            setActiveSubdomain(targetSubdomain);
-        }
+        persistAuthToken(data, resolvedSubdomain);
 
         return data;
     } catch (error) {
-        const backendMessage =
-            error.response?.data?.message ||
-            error.response?.data?.error;
+        enrichAuthError(error, 'Login request timed out. Please try again.');
+    }
+};
 
-        if (backendMessage) {
-            const enrichedError = new Error(backendMessage);
-            enrichedError.status = error.response.status;
-            enrichedError.response = error.response;
-            throw enrichedError;
-        }
+export const registerUser = async (subdomain, name, email, password) => {
+    const resolvedSubdomain =
+        normalizeSubdomain(subdomain) || getHostSubdomain();
 
-        if (
-            error.code === 'ECONNABORTED' ||
-            error.message?.toLowerCase().includes('timeout')
-        ) {
-            const timeoutError = new Error(
-                'Login request timed out. Please try again.'
-            );
-            timeoutError.status = 408;
-            timeoutError.code = error.code;
-            throw timeoutError;
-        }
+    if (!resolvedSubdomain) {
+        throw new Error('Company subdomain is required to sign up.');
+    }
 
-        throw error;
+    try {
+        const client = createAuthClient(resolvedSubdomain);
+        const response = await client.post('/auth/register', {
+            name,
+            email,
+            password,
+        });
+
+        const data = response.data;
+        persistAuthToken(data, resolvedSubdomain);
+
+        return data;
+    } catch (error) {
+        enrichAuthError(error, 'Signup request timed out. Please try again.');
     }
 };
 

@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useBranding } from '../context/BrandingContext';
 import { EmptyState } from './EmptyState';
 import { LoadingSkeleton } from './LoadingSkeleton';
@@ -24,6 +25,15 @@ const PRIORITY_MAP = {
   high: { key: 'high', label: 'High' },
   critical: { key: 'critical', label: 'Critical' },
 };
+
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ');
 
 function resolveThemeColor(color) {
   if (typeof color === 'string' && color.trim()) {
@@ -82,6 +92,18 @@ function formatCreatedDate(value) {
   }
 
   return { display: '—', dateTime: undefined };
+}
+
+function getFocusableElements(container) {
+  if (!container) {
+    return [];
+  }
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (element) =>
+      !element.hasAttribute('disabled') &&
+      element.getAttribute('aria-hidden') !== 'true' &&
+      element.offsetParent !== null
+  );
 }
 
 function RecordEmptyIcon() {
@@ -143,15 +165,203 @@ function EditIcon() {
   );
 }
 
+function TrashIcon() {
+  return (
+    <svg
+      className="record-card__action-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+    </svg>
+  );
+}
+
+function DangerAlertIcon() {
+  return (
+    <svg
+      className="record-delete-dialog__icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </svg>
+  );
+}
+
+function DeleteConfirmDialog({
+  recordTitle,
+  resolvedPrimaryColor,
+  onConfirm,
+  onCancel,
+}) {
+  const titleId = useId();
+  const messageId = useId();
+
+  const dialogRef = useRef(null);
+  const cancelButtonRef = useRef(null);
+  const backdropMouseDownRef = useRef(false);
+
+  useEffect(() => {
+    const previousActiveElement = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    cancelButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCancel();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialogRef.current) {
+        return;
+      }
+
+      const focusable = getFocusableElements(dialogRef.current);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey) {
+        if (
+          document.activeElement === first ||
+          !dialogRef.current.contains(document.activeElement)
+        ) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (
+        document.activeElement === last ||
+        !dialogRef.current.contains(document.activeElement)
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
+      if (
+        previousActiveElement &&
+        typeof previousActiveElement.focus === 'function'
+      ) {
+        previousActiveElement.focus();
+      }
+    };
+  }, [onCancel]);
+
+  const handleBackdropMouseDown = (event) => {
+    backdropMouseDownRef.current = event.target === event.currentTarget;
+  };
+
+  const handleBackdropClick = (event) => {
+    if (backdropMouseDownRef.current && event.target === event.currentTarget) {
+      onCancel();
+    }
+    backdropMouseDownRef.current = false;
+  };
+
+  return (
+    <div
+      className="record-delete-dialog__backdrop"
+      style={{ '--primary-color': resolvedPrimaryColor }}
+      onMouseDown={handleBackdropMouseDown}
+      onClick={handleBackdropClick}
+    >
+      <div
+        ref={dialogRef}
+        className="record-delete-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
+      >
+        <div className="record-delete-dialog__header">
+          <div className="record-delete-dialog__icon-badge" aria-hidden="true">
+            <DangerAlertIcon />
+          </div>
+          <div className="record-delete-dialog__copy">
+            <h3 id={titleId} className="record-delete-dialog__title">
+              Delete Record
+            </h3>
+            <p id={messageId} className="record-delete-dialog__message">
+              Are you sure you want to delete this record?
+            </p>
+            {recordTitle ? (
+              <p className="record-delete-dialog__target">{recordTitle}</p>
+            ) : null}
+          </div>
+        </div>
+
+        <footer className="record-delete-dialog__footer">
+          <button
+            ref={cancelButtonRef}
+            type="button"
+            className="record-delete-dialog__button record-delete-dialog__button--cancel"
+            onClick={onCancel}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="record-delete-dialog__button record-delete-dialog__button--confirm"
+            onClick={onConfirm}
+          >
+            Delete
+          </button>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Reusable responsive record list displaying multi-tenant records with status badges,
- * priority tags, loading skeleton support, and empty state fallback.
+ * priority tags, RBAC-controlled delete confirmation, loading skeleton support, and empty state fallback.
  */
 export function RecordList({
   records = [],
   onView,
   onEdit,
+  onDelete,
   onCreate,
+  userRole = 'member',
   primaryColor,
   loading = false,
   skeletonCount = 3,
@@ -159,13 +369,30 @@ export function RecordList({
   className = '',
 }) {
   const branding = useBranding();
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const resolvedPrimaryColor =
     resolveThemeColor(primaryColor) ||
     resolveThemeColor(branding?.primaryColor) ||
     DEFAULT_PRIMARY_COLOR;
 
+  const isAdmin = userRole === 'admin';
   const safeRecords = Array.isArray(records) ? records : [];
+
+  const handleCloseConfirm = useCallback(() => {
+    setPendingDelete(null);
+  }, []);
+
+  const handleConfirmDelete = useCallback(() => {
+    if (!pendingDelete) {
+      return;
+    }
+    const targetId = pendingDelete.id;
+    setPendingDelete(null);
+    if (typeof onDelete === 'function') {
+      onDelete(targetId);
+    }
+  }, [onDelete, pendingDelete]);
 
   if (loading) {
     return (
@@ -228,6 +455,7 @@ export function RecordList({
             record?.createdDate ?? record?.createdAt ?? record?.date
           );
           const itemKey = record?.id ?? `${recordTitle}-${index}`;
+          const recordId = record?.id ?? itemKey;
 
           return (
             <li key={itemKey} className="record-list__item">
@@ -277,7 +505,11 @@ export function RecordList({
                   </div>
                 </dl>
 
-                <footer className="record-card__footer">
+                <footer
+                  className={`record-card__footer ${
+                    isAdmin ? 'record-card__footer--with-delete' : ''
+                  }`.trim()}
+                >
                   <button
                     type="button"
                     className="record-card__button record-card__button--view"
@@ -304,12 +536,37 @@ export function RecordList({
                     <EditIcon />
                     <span>Edit</span>
                   </button>
+                  {isAdmin ? (
+                    <button
+                      type="button"
+                      className="record-card__button record-card__button--delete"
+                      onClick={() =>
+                        setPendingDelete({
+                          id: recordId,
+                          title: recordTitle,
+                        })
+                      }
+                      aria-label={`Delete ${recordTitle}`}
+                    >
+                      <TrashIcon />
+                      <span>Delete</span>
+                    </button>
+                  ) : null}
                 </footer>
               </article>
             </li>
           );
         })}
       </ul>
+
+      {isAdmin && pendingDelete ? (
+        <DeleteConfirmDialog
+          recordTitle={pendingDelete.title}
+          resolvedPrimaryColor={resolvedPrimaryColor}
+          onConfirm={handleConfirmDelete}
+          onCancel={handleCloseConfirm}
+        />
+      ) : null}
     </section>
   );
 }

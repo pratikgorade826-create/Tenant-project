@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { loginUser, logoutUser } from '../services/authService';
+import { getActiveSubdomain } from '../config/api';
+import { getStoredToken, loginUser, logoutUser } from '../services/authService';
 
-const TOKEN_KEY = 'tenantos_jwt';
 const USER_KEY = 'tenantos_user';
 const TENANT_KEY = 'tenantos_tenant';
 
@@ -11,7 +11,7 @@ function readStoredJson(key) {
     }
 
     try {
-        const token = localStorage.getItem(TOKEN_KEY);
+        const token = getStoredToken(getActiveSubdomain());
         const raw = localStorage.getItem(key);
         if (!token || !raw) {
             return null;
@@ -50,7 +50,7 @@ export function useAuth() {
         setAuthError(null);
 
         try {
-            const data = await loginUser(email, password, subdomain);
+            const data = await loginUser(subdomain, email, password);
             const authenticatedUser = extractUser(data);
             const authenticatedTenant = data?.tenant && typeof data.tenant === 'object' ? data.tenant : null;
 
@@ -79,7 +79,7 @@ export function useAuth() {
     };
 
     const signOut = () => {
-        logoutUser();
+        logoutUser(tenantContext?.subdomain || getActiveSubdomain());
 
         if (typeof localStorage !== 'undefined') {
             localStorage.removeItem(USER_KEY);

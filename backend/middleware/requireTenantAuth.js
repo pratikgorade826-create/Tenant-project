@@ -1,4 +1,5 @@
 const { verifyTenantToken } = require('../utils/jwtHelper');
+const { logAuditEvent } = require('../utils/auditLogger');
 
 const requireTenantAuth = (req, res, next) => {
     try {
@@ -37,6 +38,26 @@ const requireTenantAuth = (req, res, next) => {
             console.warn(
                 `[TenantAuth] Blocked cross-tenant token (${tokenSubdomain}) on (${reqSubdomain})`
             );
+
+            void logAuditEvent(req, {
+                action: 'auth.cross_tenant_denied',
+                resourceType: 'auth',
+                status: 'denied',
+                actor: {
+                    userId: decoded.userId,
+                    email: decoded.email,
+                    role: decoded.role
+                },
+                metadata: {
+                    tokenTenantId,
+                    tokenSubdomain,
+                    targetTenantId: reqTenantId,
+                    targetSubdomain: reqSubdomain,
+                    method: req.method,
+                    path: req.originalUrl
+                }
+            });
+
             return res.status(403).json({
                 success: false,
                 message: 'Cross-tenant access denied: token does not belong to this workspace'
@@ -54,6 +75,13 @@ const requireTenantAuth = (req, res, next) => {
         next();
     } catch (error) {
         if (error.name === 'TokenExpiredError') {
+            void logAuditEvent(req, {
+                action: 'auth.token_expired',
+                resourceType: 'auth',
+                status: 'denied',
+                metadata: { method: req.method, path: req.originalUrl }
+            });
+
             return res.status(401).json({
                 success: false,
                 message: 'Token expired, please sign in again'
@@ -61,6 +89,17 @@ const requireTenantAuth = (req, res, next) => {
         }
 
         if (error.name === 'JsonWebTokenError' || error.name === 'NotBeforeError') {
+            void logAuditEvent(req, {
+                action: 'auth.token_invalid',
+                resourceType: 'auth',
+                status: 'denied',
+                metadata: {
+                    method: req.method,
+                    path: req.originalUrl,
+                    errorName: error.name
+                }
+            });
+
             return res.status(401).json({
                 success: false,
                 message: 'Invalid authentication token'

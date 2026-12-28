@@ -6,8 +6,10 @@ TenantOS is a multi-tenant SaaS application built with React + Vite (`frontend/`
 
 ### 1. Prerequisites
 
+- **OS:** Windows (for `.\s.bat`, which uses `cmd.exe` and PowerShell). On macOS/Linux, start the servers manually (see Step 6).
 - **Node.js (LTS)** and **npm** (`node -v` and `npm -v`)
 - **MongoDB**: either a local MongoDB Community Server running on `127.0.0.1:27017` or a shared MongoDB / Atlas connection string
+- **Google Chrome** *(optional)*: `.\s.bat` launches Chrome by default and falls back to the system default browser if Chrome is not installed.
 
 ### 2. Fresh Repository Setup
 
@@ -25,14 +27,14 @@ npm --prefix frontend install
 
 ### 3. Environment Configuration
 
-Environment `.env` files are ignored by Git, so each PC needs its own configuration created from the templates.
+Environment `.env` files are ignored by Git, so each PC needs its own configuration created from the templates (`.\s.bat` stops if either `.env` file is missing).
 
 ```powershell
 copy backend\.env.example backend\.env
 copy frontend\.env.example frontend\.env
 ```
 
-Edit `backend\.env` and replace `JWT_SECRET` with a strong secret (the server and launcher reject the placeholder value):
+Once `backend\.env` exists, `.\s.bat` automatically replaces the placeholder `JWT_SECRET=replace_with_a_strong_random_secret` (or a blank value) with a random 32-byte hex secret on startup. You can also set your own strong secret manually:
 
 ```env
 PORT=5000
@@ -55,7 +57,7 @@ VITE_API_URL=http://localhost:5000/api
 
 ### 4. Database Initialization (Safe & Non-Destructive)
 
-Before first login on a new local MongoDB instance, run the idempotent seed script from the project root:
+Before first login on a new local MongoDB instance, run the idempotent seed script from the project root (`.\s.bat` checks MongoDB reachability, but does **not** run the seed script automatically):
 
 ```powershell
 node backend/seed.js
@@ -72,28 +74,48 @@ Registering a new tenant via `POST /api/admin/tenants` creates the tenant entry 
 
 ### 6. Start the Application
 
-From PowerShell or Git Bash in the repository root:
+On **Windows**, run the launcher from PowerShell or CMD in the repository root:
 
 ```powershell
 .\s.bat
 ```
 
-The launcher checks Node/npm, installs missing dependencies, validates `backend/.env` and `frontend/.env`, verifies MongoDB connectivity, starts backend (`5000`) and frontend (`5173`) silently with logs in `logs/`, and opens `http://localhost:5173/` in your default browser.
+What `.\s.bat` handles automatically:
+- Verifies `node` and `npm` are available in `PATH`
+- Installs missing `backend/node_modules` and `frontend/node_modules`
+- Validates `backend\.env` and `frontend\.env` (and replaces the default placeholder `JWT_SECRET` with a random secret)
+- Verifies MongoDB reachability using `MONGO_URI` (supports local `mongodb://` and remote `mongodb+srv://`)
+- Starts backend (`5000`) and frontend (`5173`) silently with logs in `logs/` (skips launching duplicates if already running)
+- Opens `http://localhost:5173/` in **Google Chrome** (checks standard install paths and Windows App Paths; falls back to the system default browser if Chrome is not installed)
 
-### 7. Default Development Login Credentials
+On **macOS / Linux** (or to run manually without `.\s.bat`), start both servers in separate terminals:
+
+```bash
+npm --prefix backend start
+npm --prefix frontend run dev
+```
+
+### 7. Default Demo Login Credentials & Sign Up
+
+The login page includes one-click **Demo workspaces** cards for both accounts below, as well as a **Sign up** toggle (`POST /api/auth/register`) to create new `member` accounts inside an existing workspace (e.g. `company-a` or `company-b`).
 
 | Company | Subdomain | Email | Password | Tenant Database |
 |---|---|---|---|---|
 | ABC Ltd. | `company-a` | `admin@companya.com` | `password123` | `tenant_a_db` |
 | XYZ Pvt. Ltd. | `company-b` | `admin@companyb.com` | `password123` | `tenant_b_db` |
 
-### 8. Troubleshooting Login on Another PC
+### 8. Running on Other Devices & Network Limitations
+
+- **Another Windows PC (running locally):** Ensure the latest changes are pulled, copy `backend\.env.example` and `frontend\.env.example` to `.env`, start MongoDB (or set a shared `MONGO_URI`), run `node backend/seed.js` once for a fresh local DB, and run `.\s.bat`.
+- **Accessing over Wi-Fi / LAN:** Multi-tenant login relies on `company-a.localhost` and `company-b.localhost`, which resolve locally on each machine. Another device on your network cannot sign in via `http://<your-lan-ip>:5173` without configuring CORS (`CORS_ORIGINS` / `FRONTEND_ORIGIN`) and a resolvable wildcard domain (or `hosts` entries).
+
+### 9. Troubleshooting Login on Another PC
 
 1. **"Tenant 'company-a' not found" (404) or "Invalid email or password" (401):**
    The new PC's MongoDB has not been initialized yet. Start MongoDB and run `node backend/seed.js`.
 2. **Backend fails on startup with JWT or MongoDB error:**
-   Ensure `backend/.env` exists, `JWT_SECRET` is not left as `replace_with_a_strong_random_secret`, and MongoDB is running (`net start MongoDB` in an elevated Administrator terminal) or `MONGO_URI` points to a reachable server.
+   Ensure `backend\.env` exists, `JWT_SECRET` is not left as `replace_with_a_strong_random_secret`, and MongoDB is running (`net start MongoDB` in an elevated Administrator terminal) or `MONGO_URI` points to a reachable server.
 3. **CORS or network error on login:**
-   Confirm `VITE_API_URL` in `frontend/.env` matches the backend URL (default `http://localhost:5000/api`) and any custom frontend origin is listed in `FRONTEND_ORIGIN` / `CORS_ORIGINS` in `backend/.env`.
+   Confirm `VITE_API_URL` in `frontend\.env` matches the backend URL (default `http://localhost:5000/api`) and any custom frontend origin is listed in `FRONTEND_ORIGIN` / `CORS_ORIGINS` in `backend\.env`.
 4. **Inspect startup logs:**
    Check `logs/backend.log` and `logs/frontend.log` in the repository root.

@@ -1,8 +1,7 @@
-
-export default function Loading() {
+export default function Loading({ message = 'Loading workspace configuration...' }) {
     return (
         <div className="status-screen">
-            <p>Loading workspace configuration...</p>
+            <p>{message}</p>
         </div>
     );
 }

@@ -1,0 +1,430 @@
+/* ==========================================================================
+   1. Theme Tokens & Box Sizing
+   ========================================================================== */
+.record-form-card,
+.record-form-card *,
+.record-form-card *::before,
+.record-form-card *::after {
+  box-sizing: border-box;
+}
+
+.record-form-card {
+  --record-primary: var(--primary-color, #2563eb);
+  --record-primary-hover: #1d4ed8;
+  --record-primary-hover: color-mix(
+    in srgb,
+    var(--record-primary) 84%,
+    #000000
+  );
+  --record-primary-ring: rgba(37, 99, 235, 0.2);
+  --record-primary-ring: color-mix(
+    in srgb,
+    var(--record-primary) 20%,
+    transparent
+  );
+  --record-primary-tint: rgba(37, 99, 235, 0.1);
+  --record-primary-tint: color-mix(
+    in srgb,
+    var(--record-primary) 10%,
+    #ffffff
+  );
+
+  --record-bg: #ffffff;
+  --record-border: #e2e8f0;
+  --record-title: #0f172a;
+  --record-subtitle: #64748b;
+  --record-label: #334155;
+  --record-input-border: #cbd5e1;
+  --record-placeholder: #94a3b8;
+  --record-error: #dc2626;
+  --record-error-ring: rgba(220, 38, 38, 0.16);
+
+  /* ========================================================================
+     2. Card Container
+     ======================================================================== */
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+  margin-inline: auto;
+  text-align: left;
+  color: var(--record-title);
+  background-color: var(--record-bg);
+  border: 1px solid var(--record-border);
+  border-top: 3px solid var(--record-primary);
+  border-radius: 16px;
+  box-shadow:
+    0 12px 28px -8px rgba(15, 23, 42, 0.08),
+    0 4px 12px -4px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   3. Card Header
+   ========================================================================== */
+.record-form-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 1.75rem 1.125rem;
+  border-bottom: 1px solid var(--record-border);
+}
+
+.record-form-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.record-form-card__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--record-title);
+  overflow-wrap: anywhere;
+}
+
+.record-form-card__subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--record-subtitle);
+  overflow-wrap: anywhere;
+}
+
+.record-form-card__mode-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.25rem 0.6875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--record-primary);
+  background-color: var(--record-primary-tint);
+  border: 1px solid color-mix(in srgb, var(--record-primary) 28%, #ffffff);
+  border-radius: 9999px;
+}
+
+/* ==========================================================================
+   4. Form Layout & Inputs
+   ========================================================================== */
+.record-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.record-form__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem 1.75rem;
+}
+
+.record-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.record-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+  min-width: 0;
+}
+
+.record-form__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--record-label);
+}
+
+.record-form__input,
+.record-form__textarea,
+.record-form__select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--record-title);
+  background-color: #ffffff;
+  border: 1px solid var(--record-input-border);
+  border-radius: 8px;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.record-form__textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+
+.record-form__input::placeholder,
+.record-form__textarea::placeholder {
+  color: var(--record-placeholder);
+}
+
+.record-form__input:hover,
+.record-form__textarea:hover,
+.record-form__select:hover {
+  border-color: #94a3b8;
+  border-color: color-mix(in srgb, var(--record-primary) 42%, #cbd5e1);
+}
+
+.record-form__input:focus,
+.record-form__input:focus-visible,
+.record-form__textarea:focus,
+.record-form__textarea:focus-visible,
+.record-form__select:focus,
+.record-form__select:focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--record-primary);
+  box-shadow: 0 0 0 3px var(--record-primary-ring);
+}
+
+.record-form__control--error,
+.record-form__control--error:hover {
+  border-color: var(--record-error);
+}
+
+.record-form__control--error:focus,
+.record-form__control--error:focus-visible {
+  border-color: var(--record-error);
+  box-shadow: 0 0 0 3px var(--record-error-ring);
+}
+
+.record-form__priority-group--error .record-form__priority-option {
+  border-color: var(--record-error);
+}
+
+.record-form__error {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--record-error);
+}
+
+/* ==========================================================================
+   5. Priority Radio Group
+   ========================================================================== */
+.record-form__fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.record-form__priority-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin-top: 0.4375rem;
+}
+
+.record-form__priority-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--record-label);
+  background-color: #f8fafc;
+  border: 1px solid var(--record-input-border);
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.record-form__priority-option:hover {
+  border-color: var(--record-primary);
+  background-color: var(--record-primary-tint);
+}
+
+.record-form__priority-option--selected {
+  color: var(--record-primary);
+  font-weight: 600;
+  background-color: var(--record-primary-tint);
+  border-color: var(--record-primary);
+}
+
+.record-form__priority-option:has(:focus-visible) {
+  outline: 2px solid var(--record-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--record-primary-ring);
+}
+
+.record-form__priority-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+/* ==========================================================================
+   6. Footer Actions
+   ========================================================================== */
+.record-form__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1.125rem 1.75rem 1.5rem;
+  background-color: #f8fafc;
+  border-top: 1px solid var(--record-border);
+}
+
+.record-form__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 108px;
+  padding: 0.625rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.record-form__button--cancel {
+  color: var(--record-label);
+  background-color: #ffffff;
+  border: 1px solid var(--record-input-border);
+}
+
+.record-form__button--cancel:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.record-form__button--save {
+  color: #ffffff;
+  background-color: var(--record-primary);
+  border: 1px solid transparent;
+}
+
+.record-form__button--save:hover:not(:disabled) {
+  background-color: var(--record-primary-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 14px -4px var(--record-primary-ring),
+    0 2px 6px -2px rgba(15, 23, 42, 0.12);
+}
+
+.record-form__button--save:disabled {
+  background-color: #94a3b8;
+  color: #f8fafc;
+  cursor: not-allowed;
+  opacity: 0.75;
+  box-shadow: none;
+  transform: none;
+}
+
+.record-form__button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.record-form__button:focus-visible {
+  outline: 2px solid var(--record-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--record-primary-ring);
+}
+
+/* ==========================================================================
+   7. Responsive Breakpoints (Tablet 768–1024px & Mobile <768px)
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .record-form-card {
+    max-width: 600px;
+  }
+
+  .record-form-card__header,
+  .record-form__body,
+  .record-form__footer {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .record-form-card {
+    border-radius: 12px;
+  }
+
+  .record-form-card__header {
+    padding: 1.25rem 1.25rem 1rem;
+  }
+
+  .record-form-card__title {
+    font-size: 1.125rem;
+  }
+
+  .record-form__body {
+    padding: 1.25rem;
+    gap: 1rem;
+  }
+
+  .record-form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .record-form__input,
+  .record-form__textarea,
+  .record-form__select {
+    font-size: 1rem;
+  }
+
+  .record-form__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .record-form__button {
+    width: 100%;
+    min-height: 46px;
+    font-size: 0.9375rem;
+  }
+}
+
+/* ==========================================================================
+   8. Reduced Motion Accessibility
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .record-form__input,
+  .record-form__textarea,
+  .record-form__select,
+  .record-form__priority-option,
+  .record-form__button {
+    transition: none;
+  }
+
+  .record-form__button--save:hover,
+  .record-form__button:active {
+    transform: none;
+  }
+}

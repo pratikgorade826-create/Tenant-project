@@ -162,7 +162,7 @@ function ClearIcon() {
   );
 }
 
-function AuditEmptyIcon() {
+function AuditHistoryIcon() {
   return (
     <svg
       className="empty-state__icon"
@@ -175,9 +175,30 @@ function AuditEmptyIcon() {
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-      <path d="M9 12h6" />
-      <path d="M9 15h4" />
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
+function RefreshIcon() {
+  return (
+    <svg
+      className="empty-state__action-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+      <path d="M16 16h5v5" />
     </svg>
   );
 }
@@ -235,6 +256,7 @@ export function AuditLogPanel({
   logs = [],
   loading = false,
   primaryColor,
+  onRefresh,
   heading = 'Audit Logs',
   subtitle = 'Review recent security, authentication, and record activity across your tenant.',
   skeletonCount = 4,
@@ -370,17 +392,38 @@ export function AuditLogPanel({
       {loading ? (
         <AuditLoadingPlaceholder count={skeletonCount} />
       ) : safeLogs.length === 0 ? (
-        <div className="audit-log-panel__empty">
+        <div
+          className="audit-log-panel__empty"
+          role="region"
+          aria-label="Empty audit logs state"
+        >
           <EmptyState
-            title="No Audit Logs Yet"
-            description="Security and activity events for this tenant will appear here once recorded."
+            title="No Audit Logs Found"
+            description="No user activity has been recorded yet."
             showAction={false}
             primaryColor={resolvedPrimaryColor}
-            icon={<AuditEmptyIcon />}
-          />
+            icon={<AuditHistoryIcon />}
+            className="audit-log-panel__empty-card"
+          >
+            {typeof onRefresh === 'function' ? (
+              <button
+                type="button"
+                className="empty-state__action audit-log-panel__refresh-btn"
+                onClick={onRefresh}
+                aria-label="Refresh audit logs"
+              >
+                <RefreshIcon />
+                <span>Refresh</span>
+              </button>
+            ) : null}
+          </EmptyState>
         </div>
       ) : filteredLogs.length === 0 ? (
-        <div className="audit-log-panel__empty">
+        <div
+          className="audit-log-panel__empty"
+          role="region"
+          aria-label="No matching audit logs state"
+        >
           <EmptyState
             title="No Matching Audit Logs"
             description="No audit entries match your current action filter or search query."
@@ -388,7 +431,8 @@ export function AuditLogPanel({
             onAction={handleResetFilters}
             showAction={true}
             primaryColor={resolvedPrimaryColor}
-            icon={<AuditEmptyIcon />}
+            icon={<AuditHistoryIcon />}
+            className="audit-log-panel__empty-card"
           />
         </div>
       ) : (

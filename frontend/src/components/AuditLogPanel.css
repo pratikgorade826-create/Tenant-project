@@ -591,7 +591,16 @@
 }
 
 .audit-log-panel__empty {
-  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 2rem 1.75rem;
+}
+
+.audit-log-panel__empty-card {
+  max-width: 560px;
+  margin-inline: auto;
 }
 
 /* ==========================================================================
@@ -657,7 +666,11 @@
   }
 
   .audit-log-panel__empty {
-    padding: 1rem;
+    padding: 1.25rem 1rem;
+  }
+
+  .audit-log-panel__refresh-btn {
+    width: 100%;
   }
 }
 

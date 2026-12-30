@@ -16,6 +16,8 @@ const DEFAULT_PRIMARY_COLOR = '#2563eb';
 const THEME_PRESETS = {
   blue: '#2563eb',
   green: '#15803d',
+  purple: '#7c3aed',
+  orange: '#c2410c',
 };
 
 const SAMPLE_WORKSPACES = [
@@ -358,10 +360,24 @@ export function Dashboard({
               </span>
               <button
                 type="button"
-                className="dashboard__action-button"
+                className="dashboard__btn dashboard__btn--primary dashboard__action-button"
                 onClick={() => setIsAddModalOpen(true)}
               >
-                + New Record
+                <svg
+                  className="dashboard__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M12 5v14" />
+                  <path d="M5 12h14" />
+                </svg>
+                <span>New Record</span>
               </button>
             </div>
           </header>
@@ -475,7 +491,7 @@ export function Dashboard({
                 <h2 id="dashboard-record-view-title">{viewingRecord.title}</h2>
                 <button
                   type="button"
-                  className="dashboard__page-btn"
+                  className="dashboard__btn dashboard__btn--secondary dashboard__secondary-button"
                   onClick={() => setViewingRecord(null)}
                 >
                   Close

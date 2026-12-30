@@ -16,16 +16,28 @@
     var(--dashboard-primary) 84%,
     #000000
   );
-  --dashboard-primary-ring: rgba(37, 99, 235, 0.2);
+  --dashboard-primary-ring: rgba(37, 99, 235, 0.22);
   --dashboard-primary-ring: color-mix(
     in srgb,
-    var(--dashboard-primary) 20%,
+    var(--dashboard-primary) 22%,
     transparent
   );
-  --dashboard-primary-tint: rgba(37, 99, 235, 0.1);
+  --dashboard-primary-tint: rgba(37, 99, 235, 0.09);
   --dashboard-primary-tint: color-mix(
     in srgb,
-    var(--dashboard-primary) 10%,
+    var(--dashboard-primary) 9%,
+    #ffffff
+  );
+  --dashboard-primary-tint-hover: rgba(37, 99, 235, 0.16);
+  --dashboard-primary-tint-hover: color-mix(
+    in srgb,
+    var(--dashboard-primary) 16%,
+    #ffffff
+  );
+  --dashboard-primary-border: rgba(37, 99, 235, 0.34);
+  --dashboard-primary-border: color-mix(
+    in srgb,
+    var(--dashboard-primary) 34%,
     #ffffff
   );
 
@@ -312,9 +324,27 @@
 }
 
 /* ==========================================================================
-   8. Buttons & Links
+   8. Buttons, Links & Icons (Dynamic --primary-color Theme Support)
    ========================================================================== */
+.dashboard__icon {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: currentColor;
+  transition:
+    color 220ms ease,
+    transform 220ms ease;
+}
+
+.dashboard__icon--themed {
+  color: var(--dashboard-primary);
+}
+
 .dashboard a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   color: var(--dashboard-primary);
   font-weight: 500;
   text-decoration: none;
@@ -330,13 +360,21 @@
   text-decoration: underline;
 }
 
+.dashboard a:hover .dashboard__icon {
+  color: var(--dashboard-primary-hover);
+}
+
 .dashboard a:focus-visible {
   outline: 2px solid var(--dashboard-primary);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--dashboard-primary-ring);
 }
 
-.dashboard__action-button {
+/* Shared button foundation */
+.dashboard__btn,
+.dashboard__action-button,
+.dashboard__secondary-button,
+.dashboard__page-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -347,84 +385,101 @@
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.4;
-  color: #ffffff;
-  background-color: var(--dashboard-primary);
-  border: 1px solid transparent;
   border-radius: 8px;
   cursor: pointer;
+  flex-shrink: 0;
   transition:
+    color 220ms ease,
     background-color 220ms ease,
+    border-color 220ms ease,
     transform 220ms ease,
-    box-shadow 220ms ease;
+    box-shadow 220ms ease,
+    opacity 220ms ease;
 }
 
+/* Primary & Action buttons (solid --primary-color) */
+.dashboard__btn--primary,
+.dashboard__action-button {
+  color: #ffffff;
+  background-color: var(--dashboard-primary);
+  border: 1px solid var(--dashboard-primary);
+}
+
+.dashboard__btn--primary:hover:not(:disabled),
 .dashboard__action-button:hover:not(:disabled) {
   background-color: var(--dashboard-primary-hover);
+  border-color: var(--dashboard-primary-hover);
   transform: translateY(-1px);
   box-shadow:
     0 6px 14px -4px var(--dashboard-primary-ring),
     0 2px 6px -2px rgba(15, 23, 42, 0.12);
 }
 
+.dashboard__btn--primary:active:not(:disabled),
+.dashboard__action-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Secondary buttons (outlined --primary-color) */
+.dashboard__btn--secondary,
 .dashboard__secondary-button,
 .dashboard__page-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  min-height: 40px;
-  padding: 0.5rem 0.9375rem;
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--text-color);
+  color: var(--dashboard-primary);
   background-color: var(--surface-color);
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    color 200ms ease,
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+  border: 1px solid var(--dashboard-primary);
 }
 
+.dashboard__btn--secondary:hover:not(:disabled),
 .dashboard__secondary-button:hover:not(:disabled),
 .dashboard__page-btn:hover:not(:disabled) {
-  color: var(--dashboard-primary);
-  border-color: var(--dashboard-primary);
+  color: var(--dashboard-primary-hover);
   background-color: var(--dashboard-primary-tint);
+  border-color: var(--dashboard-primary-hover);
+  box-shadow: 0 2px 8px -2px var(--dashboard-primary-ring);
 }
 
+.dashboard__btn--secondary:active:not(:disabled),
+.dashboard__secondary-button:active:not(:disabled),
+.dashboard__page-btn:active:not(:disabled) {
+  background-color: var(--dashboard-primary-tint-hover);
+  transform: translateY(0);
+}
+
+/* Subtle danger button */
 .dashboard__danger-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   min-height: 44px;
-  padding: 0.625rem 1rem;
+  padding: 0.625rem 1.125rem;
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.4;
   color: #b91c1c;
   background-color: var(--danger-tint);
   border: 1px solid var(--danger-border);
   border-radius: 8px;
   cursor: pointer;
+  flex-shrink: 0;
   transition:
-    color 200ms ease,
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+    color 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    opacity 220ms ease;
 }
 
 .dashboard__danger-btn:hover:not(:disabled) {
   color: #ffffff;
   background-color: var(--danger-color);
   border-color: var(--danger-color);
+  box-shadow: 0 4px 12px -2px rgba(220, 38, 38, 0.22);
 }
 
+/* Shared accessible focus & disabled states */
+.dashboard__btn:focus-visible,
 .dashboard__action-button:focus-visible,
 .dashboard__secondary-button:focus-visible,
 .dashboard__page-btn:focus-visible,
@@ -434,12 +489,15 @@
   box-shadow: 0 0 0 4px var(--dashboard-primary-ring);
 }
 
+.dashboard__btn:disabled,
 .dashboard__action-button:disabled,
 .dashboard__secondary-button:disabled,
 .dashboard__page-btn:disabled,
 .dashboard__danger-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 /* ==========================================================================
@@ -619,7 +677,9 @@
 
   .dashboard .workspace-card__action,
   .dashboard .empty-state__action,
-  .dashboard__action-button {
+  .dashboard__btn,
+  .dashboard__action-button,
+  .dashboard__secondary-button {
     width: 100%;
     min-height: 46px;
   }
@@ -648,7 +708,9 @@
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .dashboard a,
+  .dashboard__icon,
   .dashboard__stat-card,
+  .dashboard__btn,
   .dashboard__action-button,
   .dashboard__secondary-button,
   .dashboard__page-btn,
@@ -657,6 +719,7 @@
   }
 
   .dashboard__stat-card:hover,
+  .dashboard__btn--primary:hover:not(:disabled),
   .dashboard__action-button:hover:not(:disabled) {
     transform: none;
   }

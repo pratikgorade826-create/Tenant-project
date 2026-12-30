@@ -116,3 +116,53 @@ The test creates a project item in Company A's database and verifies that the sa
 |---|---|
 | ABC Ltd. | tenant_a_db |
 | XYZ Pvt. Ltd. | tenant_b_db |
+
+## Week 3 – Multi-Tenant User Seeding
+
+### Purpose
+
+The `seedUsers.js` script creates default administrator accounts for all active tenants.
+It connects to the master database, retrieves active tenants and creates an administrator account inside each tenant's separate database.
+
+### Run the seed script
+
+From the project root directory:
+
+```bash
+node backend/seedUsers.js
+```
+
+### Database structure
+
+| Tenant | Database | Admin email |
+|---|---|---|
+| Company A | `tenant_a_db` | admin@company-a.local |
+| Company B | `tenant_b_db` | admin@company-b.local |
+
+### Default development credentials
+
+| Field | Value |
+|---|---|
+| Password | `Admin@123` |
+| Company A email | admin@company-a.local |
+| Company B email | admin@company-b.local |
+
+> **Note:** These are development/demo credentials only. Change the default password before production deployment.
+
+### Verification
+
+Open MongoDB Compass and connect to:
+
+```text
+mongodb://127.0.0.1:27017
+```
+
+Verify the following:
+
+- Open `tenant_a_db` and inspect the `users` collection. Confirm `admin@company-a.local` exists.
+- Open `tenant_b_db` and inspect the `users` collection. Confirm `admin@company-b.local` exists.
+- Confirm that each tenant's user collection contains only its own tenant users.
+
+### Expected result
+
+Each active tenant has its own administrator account stored in its separate MongoDB database. The seed script uses `$setOnInsert` to avoid overwriting existing administrator accounts when executed again.

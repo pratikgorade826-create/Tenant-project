@@ -2,7 +2,14 @@
 require('dotenv').config();
 
 const mongoose = require('mongoose');
+const crypto = require('crypto');
 const Tenant = require('./models/Tenant');
+const { getTenantUserModel } = require('./models/tenantUserSchema');
+
+const hash = (pw) => {
+    const salt = crypto.randomBytes(16).toString('hex');
+    return `${salt}:${crypto.scryptSync(pw, salt, 64).toString('hex')}`;
+};
 
 (async () => {
     try {
@@ -11,11 +18,35 @@ const Tenant = require('./models/Tenant');
             'mongodb://127.0.0.1:27017/tenantos_master'
         );
 
-        console.log('[SEED] Connected to master database');
-
         const tenants = await Tenant.find({ status: 'active' });
 
-        console.log(`[SEED] Found ${tenants.length} active tenants`);
+        for (const t of tenants) {
+            const tDb = mongoose.connection.useDb(
+                t.dbName,
+                { useCache: true }
+            );
+
+            const User = getTenantUserModel(tDb);
+            const adminEmail = `admin@${t.subdomain}.local`;
+
+            await User.updateOne(
+                { email: adminEmail },
+                {
+                    $setOnInsert: {
+                        name: `${t.companyName} Admin`,
+                        email: adminEmail,
+                        passwordHash: hash('Admin@123'),
+                        role: 'admin',
+                        tenantId: t.tenantId
+                    }
+                },
+                { upsert: true }
+            );
+
+            console.log(
+                `[SEED] Ready: ${adminEmail} / Admin@123 (${t.dbName})`
+            );
+        }
     } catch (err) {
         console.error('[SEED] Error:', err.message);
         process.exitCode = 1;

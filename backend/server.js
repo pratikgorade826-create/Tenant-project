@@ -11,9 +11,15 @@ const tenantAuditRoutes = require('./routes/tenantAuditRoutes');
 const adminTenantRoutes = require('./routes/adminTenantRoutes');
 const projectRoutes = require('./routes/projectRoutes');
 const authRoutes = require('./routes/authRoutes');
+const { securityHeaders, requestContext } = require('./middleware/securityHeaders');
+const { createRateLimiter } = require('./middleware/rateLimiter');
 const { notFoundHandler, globalErrorHandler } = require('./middleware/errorHandler');
 
 const app = express();
+app.disable('x-powered-by');
+app.use(securityHeaders);
+app.use(requestContext);
+
 const ALLOWED_LOCAL_ORIGIN = /^http:\/\/([a-z0-9-]+\.)?(localhost|127\.0\.0\.1):(5173|4173)$/i;
 const allowedOrigins = getAllowedOrigins();
 
@@ -25,15 +31,42 @@ app.use(cors({
         }
         return callback(new Error(`Origin not allowed by CORS: ${origin}`));
     },
-    credentials: true
+    credentials: true,
+    exposedHeaders: [
+        'X-Request-Id',
+        'Retry-After',
+        'X-RateLimit-Limit',
+        'X-RateLimit-Remaining',
+        'X-RateLimit-Reset'
+    ]
 }));
 app.use(express.json());
+
+const parsePositiveInt = (value, fallback) => {
+    const parsed = Number.parseInt(value, 10);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+};
+
+const apiLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: parsePositiveInt(process.env.RATE_LIMIT_API_MAX, 300),
+    keyPrefix: 'api',
+    message: 'Too many API requests. Please try again later.'
+});
+
+const authLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: parsePositiveInt(process.env.RATE_LIMIT_AUTH_MAX, 60),
+    keyPrefix: 'auth',
+    message: 'Too many authentication attempts. Please try again later.'
+});
 
 app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok', service: 'TenantOS API' });
 });
 
-app.use('/api/auth', authRoutes);
+app.use('/api', apiLimiter);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/tenant', tenantContextRoutes);
 app.use('/api/tenant', tenantDashboardRoutes);
 app.use('/api/tenant/records', tenantRecordRoutes);

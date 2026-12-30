@@ -43,6 +43,16 @@ const hash = (pw) => {
                 { upsert: true }
             );
 
+            const seededUser = await User.findOne({ email: adminEmail });
+
+            if (!seededUser) {
+                throw new Error(`Admin verification failed: ${adminEmail}`);
+            }
+
+            console.log(
+                `[VERIFY] ${t.dbName} | ${User.collection.name} | ${seededUser.email} | ${seededUser.role}`
+            );
+
             console.log(
                 `[SEED] Ready: ${adminEmail} / Admin@123 (${t.dbName})`
             );

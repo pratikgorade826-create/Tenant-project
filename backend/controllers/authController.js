@@ -3,7 +3,7 @@ const getTenantUserModel = require('../models/TenantUser');
 const { signTenantToken } = require('../utils/jwtHelper');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MIN_PASSWORD_LENGTH = 8;
+const MIN_PASSWORD_LENGTH = 6;
 const MAX_NAME_LENGTH = 80;
 
 const buildAuthResponse = (user, tenant) => {
@@ -42,10 +42,15 @@ exports.login = async (req, res) => {
     try {
         const { email, password } = req.body || {};
 
-        if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
+        if (
+            typeof email !== 'string' ||
+            !email.trim() ||
+            typeof password !== 'string' ||
+            !password
+        ) {
             return res.status(400).json({
                 success: false,
-                message: 'Email and password are required'
+                message: 'Email and password required'
             });
         }
 
@@ -76,19 +81,26 @@ exports.login = async (req, res) => {
     }
 };
 
-exports.register = async (req, res) => {
+exports.register = async (req, res, next) => {
     try {
         const { name, email, password } = req.body || {};
-        const cleanName = typeof name === 'string' ? name.trim() : '';
-        const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-        if (!cleanName) {
+        if (
+            typeof name !== 'string' ||
+            !name.trim() ||
+            typeof email !== 'string' ||
+            !email.trim() ||
+            !password ||
+            typeof password !== 'string' ||
+            password.length < MIN_PASSWORD_LENGTH
+        ) {
             return res.status(400).json({
                 success: false,
-                message: 'Full name is required'
+                message: 'Name, email, and password (min 6 chars) required'
             });
         }
 
+        const cleanName = name.trim();
         if (cleanName.length > MAX_NAME_LENGTH) {
             return res.status(400).json({
                 success: false,
@@ -96,49 +108,47 @@ exports.register = async (req, res) => {
             });
         }
 
-        if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+        const normalizedEmail = email.trim().toLowerCase();
+        if (!EMAIL_REGEX.test(normalizedEmail)) {
             return res.status(400).json({
                 success: false,
                 message: 'Please enter a valid email address'
             });
         }
 
-        if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
-            return res.status(400).json({
-                success: false,
-                message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
-            });
-        }
+        const User = getTenantUserModel(req.tenantDb);
 
-        const TenantUser = getTenantUserModel(req.tenantDb);
-        const existingUser = await TenantUser.findOne({ email: cleanEmail });
-        if (existingUser) {
+        if (await User.findOne({ email: normalizedEmail })) {
             return res.status(409).json({
                 success: false,
-                message: 'An account with this email already exists in this workspace'
+                message: 'User already exists in this workspace'
             });
         }
 
         const passwordHash = await bcrypt.hash(password, 10);
-        const user = await TenantUser.create({
+        const user = await User.create({
             name: cleanName,
-            email: cleanEmail,
+            email: normalizedEmail,
             passwordHash,
             role: 'member'
         });
 
         return res.status(201).json(buildAuthResponse(user, req.tenant));
-    } catch (error) {
-        if (error.code === 11000) {
+    } catch (err) {
+        if (err.code === 11000) {
             return res.status(409).json({
                 success: false,
-                message: 'An account with this email already exists in this workspace'
+                message: 'User already exists in this workspace'
             });
+        }
+
+        if (typeof next === 'function') {
+            return next(err);
         }
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: err.message
         });
     }
 };

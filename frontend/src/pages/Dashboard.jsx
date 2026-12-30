@@ -2,6 +2,7 @@ import { useCallback, useId, useState } from 'react';
 import Navbar from '../components/Navbar';
 import WorkspaceCard from '../components/WorkspaceCard';
 import RecordList from '../components/RecordList';
+import AuditLogPanel from '../components/AuditLogPanel';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import EmptyState from '../components/EmptyState';
 import AddItemModal from '../components/AddItemModal';
@@ -109,6 +110,63 @@ const SAMPLE_RECORDS = [
   },
 ];
 
+const SAMPLE_AUDIT_LOGS = [
+  {
+    id: 'audit-201',
+    userName: 'Ananya Sharma',
+    userRole: 'Admin',
+    action: 'Create',
+    resourceName: 'Enterprise SSO Provisioning Guide',
+    timestamp: '2026-12-30T14:22:00Z',
+    status: 'Success',
+  },
+  {
+    id: 'audit-202',
+    userName: 'Marcus Chen',
+    userRole: 'Admin',
+    action: 'Update',
+    resourceName: 'Tenant Theme Palette Rollout',
+    timestamp: '2026-12-30T12:45:00Z',
+    status: 'Success',
+  },
+  {
+    id: 'audit-203',
+    userName: 'Priya Nair',
+    userRole: 'Member',
+    action: 'Login',
+    resourceName: 'Acme Corp Workspace Portal',
+    timestamp: '2026-12-30T10:15:00Z',
+    status: 'Success',
+  },
+  {
+    id: 'audit-204',
+    userName: 'David Morales',
+    userRole: 'Admin',
+    action: 'Delete',
+    resourceName: 'Deprecated Webhook Endpoint #4',
+    timestamp: '2026-12-29T18:05:00Z',
+    status: 'Pending',
+  },
+  {
+    id: 'audit-205',
+    userName: 'Elena Rostova',
+    userRole: 'Member',
+    action: 'Logout',
+    resourceName: 'Admin Security Console',
+    timestamp: '2026-12-29T16:40:00Z',
+    status: 'Success',
+  },
+  {
+    id: 'audit-206',
+    userName: 'Unknown Actor',
+    userRole: 'Guest',
+    action: 'Login',
+    resourceName: 'SSO Identity Callback',
+    timestamp: '2026-12-29T08:12:00Z',
+    status: 'Failed',
+  },
+];
+
 function resolveThemeColor(primaryColor, theme) {
   if (typeof primaryColor === 'string' && primaryColor.trim()) {
     const normalized = primaryColor.trim();
@@ -122,11 +180,12 @@ function resolveThemeColor(primaryColor, theme) {
 
 /**
  * Multi-tenant SaaS Dashboard integrating Navbar, WorkspaceCard grid, RecordList,
- * LoadingSkeleton, EmptyState, AddItemModal, RecordForm, and SuspendedTenant.
+ * AuditLogPanel (admin RBAC), LoadingSkeleton, EmptyState, AddItemModal, RecordForm, and SuspendedTenant.
  */
 export function Dashboard({
   tenant,
   user,
+  userRole,
   onLogout,
   companyName,
   logoUrl,
@@ -138,11 +197,13 @@ export function Dashboard({
   loading = false,
   initialWorkspaces = SAMPLE_WORKSPACES,
   initialRecords = SAMPLE_RECORDS,
+  initialAuditLogs = SAMPLE_AUDIT_LOGS,
   className = '',
 }) {
   const branding = useBranding();
   const workspacesHeadingId = useId();
   const recordsHeadingId = useId();
+  const auditHeadingId = useId();
 
   const resolvedCompanyName =
     (typeof companyName === 'string' && companyName.trim()) ||
@@ -168,7 +229,8 @@ export function Dashboard({
     resolveThemeColor(branding?.primaryColor, theme) ||
     DEFAULT_PRIMARY_COLOR;
 
-  const resolvedUserRole = user?.role || 'admin';
+  const resolvedUserRole = userRole ?? user?.role ?? 'admin';
+  const isAdmin = resolvedUserRole === 'admin';
   const resolvedUserName =
     (typeof user?.name === 'string' && user.name.trim()) ||
     (typeof user?.email === 'string' && user.email.split('@')[0]) ||
@@ -183,6 +245,9 @@ export function Dashboard({
   );
   const [records, setRecords] = useState(() =>
     Array.isArray(initialRecords) ? initialRecords : []
+  );
+  const [auditLogs] = useState(() =>
+    Array.isArray(initialAuditLogs) ? initialAuditLogs : []
   );
   const [selectedWorkspaceMessage, setSelectedWorkspaceMessage] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -368,6 +433,27 @@ export function Dashboard({
               onCreate={() => setIsAddModalOpen(true)}
             />
           </section>
+
+          {isAdmin ? (
+            <>
+              <div className="dashboard-spacer-md" aria-hidden="true" />
+
+              <section
+                className="dashboard__section"
+                aria-labelledby={auditHeadingId}
+              >
+                <h2 id={auditHeadingId} className="dashboard__section-title">
+                  Recent Audit Activity
+                </h2>
+
+                <AuditLogPanel
+                  logs={auditLogs}
+                  loading={loading}
+                  primaryColor={resolvedPrimaryColor}
+                />
+              </section>
+            </>
+          ) : null}
         </main>
 
         <AddItemModal

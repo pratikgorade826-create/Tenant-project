@@ -3,6 +3,7 @@ const { loadBackendEnv, validateBackendEnv, getAllowedOrigins } = require('./con
 loadBackendEnv();
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const tenantContextRoutes = require('./routes/tenantContextRoutes');
 const tenantDashboardRoutes = require('./routes/tenantDashboardRoutes');
@@ -17,6 +18,11 @@ const { notFoundHandler, globalErrorHandler } = require('./middleware/errorHandl
 
 const app = express();
 app.disable('x-powered-by');
+
+if (process.env.TRUST_PROXY === 'true') {
+    app.set('trust proxy', 1);
+}
+
 app.use(securityHeaders);
 app.use(requestContext);
 
@@ -37,10 +43,12 @@ app.use(cors({
         'Retry-After',
         'X-RateLimit-Limit',
         'X-RateLimit-Remaining',
-        'X-RateLimit-Reset'
+        'X-RateLimit-Reset',
+        'Content-Disposition',
+        'X-Export-Row-Count'
     ]
 }));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 const parsePositiveInt = (value, fallback) => {
     const parsed = Number.parseInt(value, 10);
@@ -61,8 +69,39 @@ const authLimiter = createRateLimiter({
     message: 'Too many authentication attempts. Please try again later.'
 });
 
+// Liveness probe (fast check that the Node process is accepting requests)
 app.get('/health', (req, res) => {
-    res.status(200).json({ status: 'ok', service: 'TenantOS API' });
+    res.status(200).json({
+        status: 'ok',
+        service: 'TenantOS API',
+        uptimeSeconds: Math.floor(process.uptime())
+    });
+});
+
+// Readiness probe (confirms Master MongoDB connection responds to ping)
+app.get('/health/ready', async (req, res) => {
+    try {
+        if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+            return res.status(503).json({
+                status: 'not_ready',
+                service: 'TenantOS API',
+                database: 'disconnected'
+            });
+        }
+
+        await mongoose.connection.db.admin().ping();
+        return res.status(200).json({
+            status: 'ready',
+            service: 'TenantOS API',
+            database: 'connected'
+        });
+    } catch (error) {
+        return res.status(503).json({
+            status: 'not_ready',
+            service: 'TenantOS API',
+            database: 'unreachable'
+        });
+    }
 });
 
 app.use('/api', apiLimiter);
@@ -76,6 +115,45 @@ app.use('/api/projects', projectRoutes);
 
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
+
+let isShuttingDown = false;
+
+const setupGracefulShutdown = (server) => {
+    const shutdown = (signal) => {
+        if (isShuttingDown) return;
+        isShuttingDown = true;
+        console.log(`[Shutdown] Received ${signal}. Closing HTTP server and DB connection...`);
+
+        apiLimiter.stopCleanup();
+        authLimiter.stopCleanup();
+
+        const forceTimer = setTimeout(() => {
+            console.error('[Shutdown] Forced exit after 10s timeout.');
+            process.exit(1);
+        }, 10000);
+        if (typeof forceTimer.unref === 'function') {
+            forceTimer.unref();
+        }
+
+        server.close(async () => {
+            try {
+                if (mongoose.connection.readyState !== 0) {
+                    await mongoose.connection.close(false);
+                }
+                clearTimeout(forceTimer);
+                console.log('[Shutdown] Clean shutdown complete.');
+                process.exit(0);
+            } catch (error) {
+                console.error('[Shutdown] Error closing MongoDB connection:', error.message);
+                clearTimeout(forceTimer);
+                process.exit(1);
+            }
+        });
+    };
+
+    process.once('SIGINT', () => shutdown('SIGINT'));
+    process.once('SIGTERM', () => shutdown('SIGTERM'));
+};
 
 const startServer = async () => {
     let config;
@@ -96,9 +174,24 @@ const startServer = async () => {
     }
 
     const PORT = config.port;
-    return app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
         console.log(`TenantOS Server running on port ${PORT}`);
     });
+
+    server.on('error', (error) => {
+        if (error.code === 'EADDRINUSE') {
+            console.error(`[Startup Error] Port ${PORT} is already in use.`);
+            process.exit(1);
+        }
+        console.error('[Server Error]', error.message);
+        process.exit(1);
+    });
+
+    if (require.main === module) {
+        setupGracefulShutdown(server);
+    }
+
+    return server;
 };
 
 if (require.main === module) {

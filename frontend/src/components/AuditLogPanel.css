@@ -625,11 +625,18 @@
   }
 
   .audit-log-panel__header {
+    flex-direction: column;
+    align-items: flex-start;
     padding: 1.125rem 1rem 1rem;
   }
 
   .audit-log-panel__title {
     font-size: 1.125rem;
+  }
+
+  .audit-log-panel__count {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.625rem;
   }
 
   .audit-log-panel__controls {
@@ -648,7 +655,8 @@
   }
 
   .audit-log-panel__filter-btn {
-    min-height: 38px;
+    min-height: 40px;
+    padding: 0.375rem 0.75rem;
   }
 
   .audit-log-panel__table-wrap,
@@ -661,6 +669,16 @@
     display: flex;
   }
 
+  .audit-log-card__top {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .audit-log-card__meta-item {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+
   .audit-log-panel__loading {
     padding: 1rem;
   }
@@ -671,6 +689,7 @@
 
   .audit-log-panel__refresh-btn {
     width: 100%;
+    min-height: 46px;
   }
 }
 

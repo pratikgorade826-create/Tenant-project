@@ -43,9 +43,10 @@ export const clearActiveSubdomain = () => {
 };
 
 export const getAdminApiBaseUrl = () => {
-    const configured = import.meta.env?.VITE_API_URL;
+    const configured =
+        import.meta.env?.VITE_API_BASE_URL || import.meta.env?.VITE_API_URL;
     if (typeof configured === 'string' && configured.trim()) {
-        return configured.trim().replace(/\/$/, '');
+        return configured.trim().replace(/\/+$/, '');
     }
     if (typeof window !== 'undefined' && window.location?.hostname) {
         const { protocol, hostname } = window.location;

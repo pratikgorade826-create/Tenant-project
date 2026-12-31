@@ -1,16 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import Navbar from '../components/Navbar';
 import WorkspaceCard from '../components/WorkspaceCard';
-import AddItemModal from '../components/AddItemModal';
+import RecordList from '../components/RecordList';
+import AuditLogPanel from '../components/AuditLogPanel';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import EmptyState from '../components/EmptyState';
+import AddItemModal from '../components/AddItemModal';
+import RecordForm from '../components/RecordForm';
+import SuspendedTenant from './SuspendedTenant';
 import { BrandingProvider, useBranding } from '../context/BrandingContext';
-import { useItems } from '../hooks/useItems';
-import {
-  fetchAdminTenants,
-  createAdminTenant,
-  updateAdminTenantStatus,
-} from '../services/adminTenantService';
 import '../styles/statusBadge.css';
 import './dashboard.css';
 
@@ -18,16 +16,158 @@ const DEFAULT_PRIMARY_COLOR = '#2563eb';
 const THEME_PRESETS = {
   blue: '#2563eb',
   green: '#15803d',
+  purple: '#7c3aed',
+  orange: '#c2410c',
 };
 
-const PROJECT_STATUS_OPTIONS = ['todo', 'in-progress', 'done'];
-const PROJECT_PRIORITY_OPTIONS = ['low', 'medium', 'high'];
+const SAMPLE_WORKSPACES = [
+  {
+    id: 'ws-1',
+    title: 'Customer Onboarding Portal',
+    description:
+      'Centralized checklist, tenant provisioning templates, and SLA milestones for new enterprise accounts.',
+    status: 'Active',
+    itemCount: 18,
+    lastUpdated: '2026-12-28',
+  },
+  {
+    id: 'ws-2',
+    title: 'Security & Compliance Hub',
+    description:
+      'SOC 2 Type II evidence collection, access reviews, and automated policy attestation workflows.',
+    status: 'Active',
+    itemCount: 24,
+    lastUpdated: '2026-12-27',
+  },
+  {
+    id: 'ws-3',
+    title: 'Q1 Product Launch Ops',
+    description:
+      'Cross-functional release readiness tasks, beta customer cohorts, and documentation sign-offs.',
+    status: 'Pending',
+    itemCount: 11,
+    lastUpdated: '2026-12-22',
+  },
+  {
+    id: 'ws-4',
+    title: 'Legacy Migration Archive',
+    description:
+      'Historical migration runbooks and completed tenant cutover records preserved for reference.',
+    status: 'Archived',
+    itemCount: 9,
+    lastUpdated: '2026-11-30',
+  },
+];
 
-const STATUS_DISPLAY_MAP = {
-  todo: 'Pending',
-  'in-progress': 'Active',
-  done: 'Completed',
-};
+const SAMPLE_RECORDS = [
+  {
+    id: 'rec-101',
+    title: 'Enterprise SSO Provisioning Guide',
+    description:
+      'Step-by-step SAML 2.0 and SCIM identity provider configuration instructions for tenant admins.',
+    category: 'Documentation',
+    status: 'Active',
+    priority: 'High',
+    createdDate: '2026-12-28',
+  },
+  {
+    id: 'rec-102',
+    title: 'Quarterly Role Audit Checklist',
+    description:
+      'Review admin privileges, scoped API tokens, and suspended workspace retention policies.',
+    category: 'Project',
+    status: 'Pending',
+    priority: 'Critical',
+    createdDate: '2026-12-26',
+  },
+  {
+    id: 'rec-103',
+    title: 'Tenant Theme Palette Rollout',
+    description:
+      'Apply custom primary branding tokens across customer login, navbar, and workspace cards.',
+    category: 'Workspace',
+    status: 'Completed',
+    priority: 'Medium',
+    createdDate: '2026-12-21',
+  },
+  {
+    id: 'rec-104',
+    title: 'Webhook Delivery Retry Runbook',
+    description:
+      'Operational procedure for inspecting failed event webhooks and replaying queued payloads.',
+    category: 'Task',
+    status: 'Active',
+    priority: 'High',
+    createdDate: '2026-12-18',
+  },
+  {
+    id: 'rec-105',
+    title: 'Deprecated API v1 Sunset Notice',
+    description:
+      'Customer communication template and migration timeline for remaining v1 endpoint consumers.',
+    category: 'Documentation',
+    status: 'Archived',
+    priority: 'Low',
+    createdDate: '2026-12-05',
+  },
+];
+
+const SAMPLE_AUDIT_LOGS = [
+  {
+    id: 'audit-201',
+    userName: 'Ananya Sharma',
+    userRole: 'Admin',
+    action: 'Create',
+    resourceName: 'Enterprise SSO Provisioning Guide',
+    timestamp: '2026-12-30T14:22:00Z',
+    status: 'Success',
+  },
+  {
+    id: 'audit-202',
+    userName: 'Marcus Chen',
+    userRole: 'Admin',
+    action: 'Update',
+    resourceName: 'Tenant Theme Palette Rollout',
+    timestamp: '2026-12-30T12:45:00Z',
+    status: 'Success',
+  },
+  {
+    id: 'audit-203',
+    userName: 'Priya Nair',
+    userRole: 'Member',
+    action: 'Login',
+    resourceName: 'Acme Corp Workspace Portal',
+    timestamp: '2026-12-30T10:15:00Z',
+    status: 'Success',
+  },
+  {
+    id: 'audit-204',
+    userName: 'David Morales',
+    userRole: 'Admin',
+    action: 'Delete',
+    resourceName: 'Deprecated Webhook Endpoint #4',
+    timestamp: '2026-12-29T18:05:00Z',
+    status: 'Pending',
+  },
+  {
+    id: 'audit-205',
+    userName: 'Elena Rostova',
+    userRole: 'Member',
+    action: 'Logout',
+    resourceName: 'Admin Security Console',
+    timestamp: '2026-12-29T16:40:00Z',
+    status: 'Success',
+  },
+  {
+    id: 'audit-206',
+    userName: 'Unknown Actor',
+    userRole: 'Guest',
+    action: 'Login',
+    resourceName: 'SSO Identity Callback',
+    timestamp: '2026-12-29T08:12:00Z',
+    status: 'Failed',
+  },
+];
 
 function resolveThemeColor(primaryColor, theme) {
   if (typeof primaryColor === 'string' && primaryColor.trim()) {
@@ -40,25 +180,32 @@ function resolveThemeColor(primaryColor, theme) {
   return '';
 }
 
-function getProjectId(project) {
-  return project?._id ?? project?.id;
-}
-
 /**
- * Multi-tenant SaaS Dashboard wired to /api/projects and /api/admin/tenants.
+ * Multi-tenant SaaS Dashboard integrating Navbar, WorkspaceCard grid, RecordList,
+ * AuditLogPanel (admin RBAC), LoadingSkeleton, EmptyState, AddItemModal, RecordForm, and SuspendedTenant.
  */
 export function Dashboard({
   tenant,
   user,
+  userRole,
   onLogout,
   companyName,
   logoUrl,
   tenantName,
   theme,
   primaryColor,
+  isSuspended = false,
+  supportEmail = 'support@tenantos.io',
+  loading = false,
+  initialWorkspaces = SAMPLE_WORKSPACES,
+  initialRecords = SAMPLE_RECORDS,
+  initialAuditLogs = SAMPLE_AUDIT_LOGS,
   className = '',
 }) {
   const branding = useBranding();
+  const workspacesHeadingId = useId();
+  const recordsHeadingId = useId();
+  const auditHeadingId = useId();
 
   const resolvedCompanyName =
     (typeof companyName === 'string' && companyName.trim()) ||
@@ -84,237 +231,98 @@ export function Dashboard({
     resolveThemeColor(branding?.primaryColor, theme) ||
     DEFAULT_PRIMARY_COLOR;
 
-  const {
-    items: projects,
-    pagination,
-    loading: projectsLoading,
-    error: projectsError,
-    fetchItems,
-    getProjectDetails,
-    addItem,
-    editItem,
-    removeItem,
-  } = useItems();
+  const resolvedUserRole = userRole ?? user?.role ?? 'admin';
+  const isAdmin = resolvedUserRole === 'admin';
+  const resolvedUserName =
+    (typeof user?.name === 'string' && user.name.trim()) ||
+    (typeof user?.email === 'string' && user.email.split('@')[0]) ||
+    'Team Member';
 
-  const [activeTab, setActiveTab] = useState('projects');
-  const [searchInput, setSearchInput] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [priorityFilter, setPriorityFilter] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
+  const tenantSuspended =
+    isSuspended ||
+    String(tenant?.status || '').toLowerCase() === 'suspended';
+
+  const [workspaces] = useState(() =>
+    Array.isArray(initialWorkspaces) ? initialWorkspaces : []
+  );
+  const [records, setRecords] = useState(() =>
+    Array.isArray(initialRecords) ? initialRecords : []
+  );
+  const [auditLogs] = useState(() =>
+    Array.isArray(initialAuditLogs) ? initialAuditLogs : []
+  );
+  const [selectedWorkspaceMessage, setSelectedWorkspaceMessage] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [viewingRecord, setViewingRecord] = useState(null);
+  const [editingRecord, setEditingRecord] = useState(null);
 
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [editForm, setEditForm] = useState({
-    title: '',
-    description: '',
-    status: 'todo',
-    priority: 'medium',
-  });
-  const [detailSaving, setDetailSaving] = useState(false);
-  const [detailError, setDetailError] = useState('');
+  const handleOpenWorkspace = useCallback((workspace) => {
+    setSelectedWorkspaceMessage(
+      `Opened workspace: ${workspace?.title || 'Untitled Workspace'}`
+    );
+  }, []);
 
-  // Tenant Administration state
-  const [adminTenants, setAdminTenants] = useState([]);
-  const [adminLoading, setAdminLoading] = useState(false);
-  const [adminError, setAdminError] = useState('');
-  const [adminStatusFilter, setAdminStatusFilter] = useState('all');
-  const [adminSearch, setAdminSearch] = useState('');
-  const [newTenantForm, setNewTenantForm] = useState({
-    tenantId: '',
-    companyName: '',
-    subdomain: '',
-    dbName: '',
-    primaryColor: '#2563eb',
-  });
-  const [creatingTenant, setCreatingTenant] = useState(false);
+  const handleCreateRecord = useCallback((newItem) => {
+    const today = new Date().toISOString().slice(0, 10);
+    setRecords((prev) => [
+      {
+        id: `rec-${Date.now()}`,
+        title: newItem.name,
+        description: newItem.description,
+        category: newItem.category || 'Workspace',
+        status: 'Active',
+        priority: newItem.priority || 'Medium',
+        createdDate: today,
+      },
+      ...prev,
+    ]);
+  }, []);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput);
-      setCurrentPage(1);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  const loadProjects = useCallback(() => {
-    fetchItems({
-      search: debouncedSearch,
-      status: statusFilter,
-      priority: priorityFilter,
-      page: currentPage,
-      limit: 6,
-    });
-  }, [fetchItems, debouncedSearch, statusFilter, priorityFilter, currentPage]);
-
-  useEffect(() => {
-    if (activeTab === 'projects') {
-      loadProjects();
-    }
-  }, [activeTab, loadProjects]);
-
-  const loadAdminTenants = useCallback(async () => {
-    setAdminLoading(true);
-    setAdminError('');
-    try {
-      const list = await fetchAdminTenants({
-        status: adminStatusFilter,
-        search: adminSearch,
-      });
-      setAdminTenants(list);
-    } catch (err) {
-      setAdminError(
-        err?.response?.data?.message || err?.message || 'Failed to load tenants.'
+  const handleSaveEditedRecord = useCallback(
+    (updatedValues) => {
+      if (!editingRecord) return;
+      setRecords((prev) =>
+        prev.map((item) =>
+          item.id === editingRecord.id
+            ? {
+                ...item,
+                title: updatedValues.title,
+                description: updatedValues.description,
+                category: updatedValues.category,
+                status: updatedValues.status,
+                priority: updatedValues.priority,
+              }
+            : item
+        )
       );
-    } finally {
-      setAdminLoading(false);
-    }
-  }, [adminStatusFilter, adminSearch]);
+      setEditingRecord(null);
+    },
+    [editingRecord]
+  );
 
-  useEffect(() => {
-    if (activeTab !== 'admin') return;
-    let active = true;
+  const handleDeleteRecord = useCallback((recordId) => {
+    setRecords((prev) => prev.filter((item) => item.id !== recordId));
+  }, []);
 
-    fetchAdminTenants({
-      status: adminStatusFilter,
-      search: adminSearch,
-    })
-      .then((list) => {
-        if (active) {
-          setAdminTenants(list);
-          setAdminError('');
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          setAdminError(
-            err?.response?.data?.message || err?.message || 'Failed to load tenants.'
-          );
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setAdminLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [activeTab, adminStatusFilter, adminSearch]);
-
-  const handleCreateProject = async (modalPayload) => {
-    const created = await addItem({
-      title: modalPayload.name,
-      description: modalPayload.description,
-      status: 'todo',
-      priority: (modalPayload.priority || 'Medium').toLowerCase(),
-    });
-    if (created) {
-      loadProjects();
-    }
-  };
-
-  const handleOpenProjectDetails = async (project) => {
-    const id = getProjectId(project);
-    setDetailError('');
-    const detailed = (await getProjectDetails(id)) || project;
-    setSelectedProject(detailed);
-    setEditForm({
-      title: detailed.title || '',
-      description: detailed.description || '',
-      status: detailed.status || 'todo',
-      priority: detailed.priority || 'medium',
-    });
-  };
-
-  const handleSaveProject = async (event) => {
-    event.preventDefault();
-    if (!selectedProject) return;
-    if (!editForm.title.trim()) {
-      setDetailError('Project title cannot be empty.');
-      return;
-    }
-
-    setDetailSaving(true);
-    setDetailError('');
-    const updated = await editItem(getProjectId(selectedProject), {
-      title: editForm.title.trim(),
-      description: editForm.description.trim(),
-      status: editForm.status,
-      priority: editForm.priority,
-    });
-    setDetailSaving(false);
-
-    if (updated) {
-      setSelectedProject(null);
-      loadProjects();
-    } else {
-      setDetailError('Failed to update project.');
-    }
-  };
-
-  const handleDeleteProject = async () => {
-    if (!selectedProject) return;
-    setDetailSaving(true);
-    const removed = await removeItem(getProjectId(selectedProject));
-    setDetailSaving(false);
-    if (removed) {
-      setSelectedProject(null);
-      loadProjects();
-    }
-  };
-
-  const handleCreateTenant = async (event) => {
-    event.preventDefault();
-    setAdminError('');
-    setCreatingTenant(true);
-    try {
-      await createAdminTenant({
-        tenantId: newTenantForm.tenantId.trim(),
-        companyName: newTenantForm.companyName.trim(),
-        subdomain: newTenantForm.subdomain.trim().toLowerCase(),
-        dbName: newTenantForm.dbName.trim(),
-        branding: {
-          primaryColor: newTenantForm.primaryColor.trim() || '#2563eb',
-          logo: '',
-        },
-      });
-      setNewTenantForm({
-        tenantId: '',
-        companyName: '',
-        subdomain: '',
-        dbName: '',
-        primaryColor: '#2563eb',
-      });
-      await loadAdminTenants();
-    } catch (err) {
-      setAdminError(
-        err?.response?.data?.message || err?.message || 'Failed to create tenant.'
-      );
-    } finally {
-      setCreatingTenant(false);
-    }
-  };
-
-  const handleToggleTenantStatus = async (targetTenant) => {
-    const nextStatus = targetTenant.status === 'active' ? 'suspended' : 'active';
-    setAdminError('');
-    try {
-      await updateAdminTenantStatus(targetTenant._id, nextStatus);
-      await loadAdminTenants();
-    } catch (err) {
-      setAdminError(
-        err?.response?.data?.message || err?.message || 'Failed to update tenant status.'
-      );
-    }
-  };
-
-  const totalPages = pagination.totalPages || 1;
+  if (tenantSuspended) {
+    return (
+      <BrandingProvider
+        primaryColor={resolvedPrimaryColor}
+        companyName={resolvedCompanyName}
+        logoUrl={resolvedLogoUrl}
+      >
+        <SuspendedTenant
+          companyName={resolvedCompanyName}
+          supportEmail={supportEmail}
+          primaryColor={resolvedPrimaryColor}
+          onBackToLogin={onLogout}
+        />
+      </BrandingProvider>
+    );
+  }
 
   return (
     <BrandingProvider
-      theme={theme}
       primaryColor={resolvedPrimaryColor}
       companyName={resolvedCompanyName}
       logoUrl={resolvedLogoUrl}
@@ -336,408 +344,206 @@ export function Dashboard({
           <header className="dashboard__header">
             <div className="dashboard__heading">
               <h1 className="dashboard__title">
-                {activeTab === 'admin' ? 'Tenant Administration' : 'Workspace Dashboard'}
+                Welcome back, {resolvedUserName}
               </h1>
               <p className="dashboard__subtitle">
-                {activeTab === 'admin'
-                  ? 'Register new companies and manage active or suspended tenant workspaces.'
-                  : 'Manage isolated tenant projects, search records, and track status and priority.'}
+                Manage your {resolvedTenantName} workspaces, review active records,
+                and keep team initiatives moving forward.
               </p>
             </div>
 
             <div className="dashboard__header-actions">
-              <div className="dashboard__tabs" role="tablist" aria-label="Dashboard views">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'projects'}
-                  className={`dashboard__tab ${
-                    activeTab === 'projects' ? 'dashboard__tab--active' : ''
-                  }`.trim()}
-                  onClick={() => setActiveTab('projects')}
+              <span className="dashboard__count">
+                {workspaces.length}{' '}
+                {workspaces.length === 1 ? 'workspace' : 'workspaces'} &middot;{' '}
+                {records.length} {records.length === 1 ? 'record' : 'records'}
+              </span>
+              <button
+                type="button"
+                className="dashboard__btn dashboard__btn--primary dashboard__action-button"
+                onClick={() => setIsAddModalOpen(true)}
+              >
+                <svg
+                  className="dashboard__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
                 >
-                  Projects ({pagination.total})
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'admin'}
-                  className={`dashboard__tab ${
-                    activeTab === 'admin' ? 'dashboard__tab--active' : ''
-                  }`.trim()}
-                  onClick={() => {
-                    setAdminLoading(true);
-                    setActiveTab('admin');
-                  }}
-                >
-                  Tenant Admin
-                </button>
-              </div>
-
-              {activeTab === 'projects' && (
-                <button
-                  type="button"
-                  className="dashboard__action-button"
-                  onClick={() => setIsAddModalOpen(true)}
-                >
-                  + New Project
-                </button>
-              )}
+                  <path d="M12 5v14" />
+                  <path d="M5 12h14" />
+                </svg>
+                <span>New Record</span>
+              </button>
             </div>
           </header>
 
-          {activeTab === 'projects' ? (
-            <section
-              className="dashboard__section"
-              aria-labelledby="dashboard-projects-heading"
-            >
-              <div className="dashboard__toolbar">
-                <input
-                  type="search"
-                  className="dashboard__search"
-                  placeholder="Search projects by title..."
-                  aria-label="Search projects by title"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                />
+          {selectedWorkspaceMessage ? (
+            <p className="dashboard__page-info" role="status" aria-live="polite">
+              {selectedWorkspaceMessage}
+            </p>
+          ) : null}
 
-                <select
-                  className="dashboard__select"
-                  aria-label="Filter by status"
-                  value={statusFilter}
-                  onChange={(e) => {
-                    setStatusFilter(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                >
-                  <option value="all">All Statuses</option>
-                  {PROJECT_STATUS_OPTIONS.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </select>
+          <section
+            className="dashboard__section"
+            aria-labelledby={workspacesHeadingId}
+          >
+            <h2 id={workspacesHeadingId} className="dashboard__section-title">
+              Your Workspaces
+            </h2>
 
-                <select
-                  className="dashboard__select"
-                  aria-label="Filter by priority"
-                  value={priorityFilter}
-                  onChange={(e) => {
-                    setPriorityFilter(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                >
-                  <option value="all">All Priorities</option>
-                  {PROJECT_PRIORITY_OPTIONS.map((priority) => (
-                    <option key={priority} value={priority}>
-                      {priority}
-                    </option>
-                  ))}
-                </select>
+            {loading ? (
+              <LoadingSkeleton
+                count={3}
+                primaryColor={resolvedPrimaryColor}
+                label="Loading workspaces..."
+              />
+            ) : workspaces.length === 0 ? (
+              <EmptyState
+                title="No Workspaces Yet"
+                description="Get started by creating a workspace to organize projects, records, and team permissions."
+                actionLabel="Create Workspace"
+                onAction={() => setIsAddModalOpen(true)}
+                primaryColor={resolvedPrimaryColor}
+              />
+            ) : (
+              <div className="dashboard__grid">
+                {workspaces.map((workspace) => (
+                  <WorkspaceCard
+                    key={workspace.id}
+                    title={workspace.title}
+                    description={workspace.description}
+                    status={workspace.status}
+                    itemCount={workspace.itemCount}
+                    lastUpdated={workspace.lastUpdated}
+                    primaryColor={resolvedPrimaryColor}
+                    onOpen={() => handleOpenWorkspace(workspace)}
+                  />
+                ))}
               </div>
+            )}
+          </section>
 
-              {projectsError && (
-                <p className="dashboard__error" role="alert">
-                  {projectsError}
-                </p>
-              )}
+          <div className="dashboard-spacer-md" aria-hidden="true" />
 
-              <h2
-                id="dashboard-projects-heading"
-                className="dashboard__section-title"
+          <section
+            className="dashboard__section"
+            aria-labelledby={recordsHeadingId}
+          >
+            <h2 id={recordsHeadingId} className="dashboard__section-title">
+              Recent Records
+            </h2>
+
+            <RecordList
+              records={records}
+              loading={loading}
+              userRole={resolvedUserRole}
+              primaryColor={resolvedPrimaryColor}
+              onView={(record) => setViewingRecord(record)}
+              onEdit={(record) => setEditingRecord(record)}
+              onDelete={handleDeleteRecord}
+              onCreate={() => setIsAddModalOpen(true)}
+            />
+          </section>
+
+          {isAdmin ? (
+            <>
+              <div className="dashboard-spacer-md" aria-hidden="true" />
+
+              <section
+                className="dashboard__section"
+                aria-labelledby={auditHeadingId}
               >
-                Projects ({pagination.total})
-              </h2>
+                <h2 id={auditHeadingId} className="dashboard__section-title">
+                  Recent Audit Activity
+                </h2>
 
-              {projectsLoading ? (
-                <LoadingSkeleton count={3} label="Loading projects..." />
-              ) : projects.length === 0 ? (
-                <EmptyState
-                  title="No Projects Found"
-                  description="Create your first project or adjust your search and filter criteria."
-                  actionLabel="Create Project"
-                  onAction={() => setIsAddModalOpen(true)}
+                <AuditLogPanel
+                  logs={auditLogs}
+                  loading={loading}
+                  primaryColor={resolvedPrimaryColor}
                 />
-              ) : (
-                <>
-                  <div className="dashboard__grid">
-                    {projects.map((project) => (
-                      <WorkspaceCard
-                        key={getProjectId(project)}
-                        title={project.title}
-                        description={
-                          project.description ||
-                          `Priority: ${project.priority || 'medium'} • Status: ${
-                            project.status || 'todo'
-                          }`
-                        }
-                        status={STATUS_DISPLAY_MAP[project.status] || 'Active'}
-                        itemCount={project.priority === 'high' ? 3 : project.priority === 'medium' ? 2 : 1}
-                        lastUpdated={project.updatedAt || project.createdAt || ''}
-                        primaryColor={resolvedPrimaryColor}
-                        onOpen={() => handleOpenProjectDetails(project)}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="dashboard__pagination">
-                    <button
-                      type="button"
-                      className="dashboard__page-btn"
-                      disabled={currentPage <= 1}
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    >
-                      Previous
-                    </button>
-                    <span className="dashboard__page-info">
-                      Page {pagination.page} of {totalPages} ({pagination.total} total)
-                    </span>
-                    <button
-                      type="button"
-                      className="dashboard__page-btn"
-                      disabled={currentPage >= totalPages}
-                      onClick={() => setCurrentPage((p) => p + 1)}
-                    >
-                      Next
-                    </button>
-                  </div>
-                </>
-              )}
-            </section>
-          ) : (
-            <section className="dashboard__section" aria-label="Tenant administration">
-              {adminError && (
-                <p className="dashboard__error" role="alert">
-                  {adminError}
-                </p>
-              )}
-
-              <form className="dashboard__admin-form" onSubmit={handleCreateTenant}>
-                <h2 className="dashboard__section-title">Register New Tenant</h2>
-                <div className="dashboard__admin-grid">
-                  <input
-                    type="text"
-                    required
-                    placeholder="Tenant ID (e.g. T003)"
-                    value={newTenantForm.tenantId}
-                    onChange={(e) =>
-                      setNewTenantForm((p) => ({ ...p, tenantId: e.target.value }))
-                    }
-                    className="dashboard__input"
-                  />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Company Name"
-                    value={newTenantForm.companyName}
-                    onChange={(e) =>
-                      setNewTenantForm((p) => ({ ...p, companyName: e.target.value }))
-                    }
-                    className="dashboard__input"
-                  />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Subdomain (e.g. company-c)"
-                    value={newTenantForm.subdomain}
-                    onChange={(e) =>
-                      setNewTenantForm((p) => ({ ...p, subdomain: e.target.value }))
-                    }
-                    className="dashboard__input"
-                  />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Database Name (e.g. tenant_c_db)"
-                    value={newTenantForm.dbName}
-                    onChange={(e) =>
-                      setNewTenantForm((p) => ({ ...p, dbName: e.target.value }))
-                    }
-                    className="dashboard__input"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Primary Color (#2563eb)"
-                    value={newTenantForm.primaryColor}
-                    onChange={(e) =>
-                      setNewTenantForm((p) => ({ ...p, primaryColor: e.target.value }))
-                    }
-                    className="dashboard__input"
-                  />
-                  <button
-                    type="submit"
-                    disabled={creatingTenant}
-                    className="dashboard__action-button"
-                  >
-                    {creatingTenant ? 'Creating...' : 'Create Tenant'}
-                  </button>
-                </div>
-              </form>
-
-              <div className="dashboard__toolbar">
-                <input
-                  type="search"
-                  className="dashboard__search"
-                  placeholder="Search tenants by company or subdomain..."
-                  value={adminSearch}
-                  onChange={(e) => setAdminSearch(e.target.value)}
-                />
-                <select
-                  className="dashboard__select"
-                  value={adminStatusFilter}
-                  onChange={(e) => setAdminStatusFilter(e.target.value)}
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="active">active</option>
-                  <option value="suspended">suspended</option>
-                </select>
-              </div>
-
-              {adminLoading ? (
-                <LoadingSkeleton count={2} label="Loading tenants..." />
-              ) : (
-                <div className="dashboard__tenant-list">
-                  {adminTenants.map((item) => (
-                    <article key={item._id} className="dashboard__tenant-row">
-                      <div>
-                        <strong>{item.companyName}</strong> ({item.tenantId})
-                        <div className="dashboard__tenant-meta">
-                          Subdomain: <code>{item.subdomain}</code> • DB: <code>{item.dbName}</code>
-                        </div>
-                      </div>
-                      <div className="dashboard__tenant-actions">
-                        <span
-                          className={`status-badge status-badge--${
-                            item.status === 'suspended' ? 'suspended' : 'active'
-                          }`}
-                        >
-                          {item.status}
-                        </span>
-                        <button
-                          type="button"
-                          className="dashboard__page-btn"
-                          onClick={() => handleToggleTenantStatus(item)}
-                        >
-                          {item.status === 'active' ? 'Suspend' : 'Activate'}
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
+              </section>
+            </>
+          ) : null}
         </main>
 
         <AddItemModal
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
-          onSubmit={handleCreateProject}
+          onSubmit={handleCreateRecord}
           primaryColor={resolvedPrimaryColor}
-          title="Create New Project"
-          subtitle="Projects are stored inside this tenant's isolated MongoDB database."
-          submitLabel="Create Project"
-          categories={['Project']}
         />
 
-        {selectedProject && (
-          <div className="dashboard__modal-backdrop" role="presentation">
-            <div className="dashboard__modal" role="dialog" aria-modal="true" aria-label="Project details">
+        {viewingRecord ? (
+          <div
+            className="dashboard__modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dashboard-record-view-title"
+          >
+            <div className="dashboard__modal">
               <div className="dashboard__modal-header">
-                <h2>Project Details & Edit</h2>
+                <h2 id="dashboard-record-view-title">{viewingRecord.title}</h2>
                 <button
                   type="button"
-                  className="dashboard__page-btn"
-                  onClick={() => setSelectedProject(null)}
+                  className="dashboard__btn dashboard__btn--secondary dashboard__secondary-button"
+                  onClick={() => setViewingRecord(null)}
                 >
                   Close
                 </button>
               </div>
-
-              <form className="dashboard__modal-form" onSubmit={handleSaveProject}>
-                <label className="dashboard__field">
-                  <span>Title</span>
-                  <input
-                    type="text"
-                    className="dashboard__input"
-                    value={editForm.title}
-                    onChange={(e) => setEditForm((p) => ({ ...p, title: e.target.value }))}
-                  />
-                </label>
-
-                <label className="dashboard__field">
-                  <span>Description</span>
-                  <textarea
-                    rows={3}
-                    className="dashboard__input"
-                    value={editForm.description}
-                    onChange={(e) =>
-                      setEditForm((p) => ({ ...p, description: e.target.value }))
-                    }
-                  />
-                </label>
-
-                <div className="dashboard__modal-row">
-                  <label className="dashboard__field">
-                    <span>Status</span>
-                    <select
-                      className="dashboard__select"
-                      value={editForm.status}
-                      onChange={(e) => setEditForm((p) => ({ ...p, status: e.target.value }))}
-                    >
-                      {PROJECT_STATUS_OPTIONS.map((status) => (
-                        <option key={status} value={status}>
-                          {status}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="dashboard__field">
-                    <span>Priority</span>
-                    <select
-                      className="dashboard__select"
-                      value={editForm.priority}
-                      onChange={(e) =>
-                        setEditForm((p) => ({ ...p, priority: e.target.value }))
-                      }
-                    >
-                      {PROJECT_PRIORITY_OPTIONS.map((priority) => (
-                        <option key={priority} value={priority}>
-                          {priority}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-
-                {detailError && (
-                  <p className="dashboard__error" role="alert">
-                    {detailError}
-                  </p>
-                )}
-
-                <div className="dashboard__modal-actions">
-                  <button
-                    type="button"
-                    className="dashboard__danger-btn"
-                    disabled={detailSaving}
-                    onClick={handleDeleteProject}
-                  >
-                    Delete Project
-                  </button>
-                  <button
-                    type="submit"
-                    className="dashboard__action-button"
-                    disabled={detailSaving}
-                  >
-                    {detailSaving ? 'Saving...' : 'Save Changes'}
-                  </button>
-                </div>
-              </form>
+              <p className="dashboard__subtitle">{viewingRecord.description}</p>
+              <div className="dashboard-spacer-sm" aria-hidden="true" />
+              <div className="badge-group">
+                <span
+                  className={`status-badge status-badge--${String(
+                    viewingRecord.status || 'active'
+                  )
+                    .trim()
+                    .toLowerCase()} badge--sm`}
+                >
+                  <span className="status-badge__dot" aria-hidden="true" />
+                  <span>{viewingRecord.status}</span>
+                </span>
+                <span
+                  className={`priority-tag priority-tag--${String(
+                    viewingRecord.priority || 'medium'
+                  )
+                    .trim()
+                    .toLowerCase()} badge--sm`}
+                >
+                  <span className="priority-tag__dot" aria-hidden="true" />
+                  <span>{viewingRecord.priority} Priority</span>
+                </span>
+                <span className="dashboard__count">
+                  {viewingRecord.category}
+                </span>
+              </div>
             </div>
           </div>
-        )}
+        ) : null}
+
+        {editingRecord ? (
+          <div
+            className="dashboard__modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit Record"
+          >
+            <RecordForm
+              initialData={editingRecord}
+              isEditing={true}
+              primaryColor={resolvedPrimaryColor}
+              onSubmit={handleSaveEditedRecord}
+              onCancel={() => setEditingRecord(null)}
+            />
+          </div>
+        ) : null}
       </div>
     </BrandingProvider>
   );

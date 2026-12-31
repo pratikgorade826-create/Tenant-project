@@ -390,7 +390,8 @@
   transition: background-color 180ms ease;
 }
 
-.audit-log-panel__table tbody tr:hover {
+.audit-log-panel__table tbody tr:hover,
+.audit-log-panel__table tbody tr:focus-within {
   background-color: var(--audit-primary-tint);
 }
 

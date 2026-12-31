@@ -337,10 +337,10 @@
 }
 
 .record-form__button--save:disabled {
-  background-color: #94a3b8;
-  color: #f8fafc;
+  background-color: #64748b;
+  color: #ffffff;
   cursor: not-allowed;
-  opacity: 0.75;
+  opacity: 1;
   box-shadow: none;
   transform: none;
 }
@@ -443,8 +443,8 @@
     transition: none;
   }
 
-  .record-form__button--save:hover,
-  .record-form__button:active {
+  .record-form__button--save:hover:not(:disabled),
+  .record-form__button:active:not(:disabled) {
     transform: none;
   }
 }

@@ -2,6 +2,8 @@
 :root {
   --theme-blue-primary: #2563eb;
   --theme-green-primary: #15803d;
+  --theme-purple-primary: #7c3aed;
+  --theme-orange-primary: #c2410c;
 
   --primary-color: var(--theme-blue-primary);
 }
@@ -14,9 +16,19 @@
   --primary-color: var(--theme-green-primary);
 }
 
+[data-theme='purple'] {
+  --primary-color: var(--theme-purple-primary);
+}
+
+[data-theme='orange'] {
+  --primary-color: var(--theme-orange-primary);
+}
+
 :root,
 [data-theme='blue'],
-[data-theme='green'] {
+[data-theme='green'],
+[data-theme='purple'],
+[data-theme='orange'] {
   --primary-color-hover: #1d4ed8;
   --primary-color-hover: color-mix(in srgb, var(--primary-color) 84%, #000000);
   --primary-color-ring: rgba(37, 99, 235, 0.2);

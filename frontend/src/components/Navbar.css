@@ -186,6 +186,12 @@
   background-color: #fef2f2;
 }
 
+.navbar__logout:focus-visible {
+  outline: 2px solid var(--navbar-primary-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--navbar-primary-ring);
+}
+
 .navbar a {
   color: var(--navbar-primary-color);
   font-weight: 500;
@@ -328,6 +334,7 @@
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .navbar__avatar,
+  .navbar__logout,
   .navbar a {
     transition: none;
   }

@@ -3,7 +3,7 @@ const { loadBackendEnv, validateBackendEnv, getAllowedOrigins } = require('./con
 loadBackendEnv();
 const express = require('express');
 const cors = require('cors');
-const connectDB = require('./config/db');
+const { connectDB } = require('./config/db');
 const tenantContextRoutes = require('./routes/tenantContextRoutes');
 const tenantDashboardRoutes = require('./routes/tenantDashboardRoutes');
 const tenantRecordRoutes = require('./routes/tenantRecordRoutes');

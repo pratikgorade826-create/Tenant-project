@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import { useTenant } from '../hooks/useTenant';
-import { useAuth } from '../hooks/useAuth';
+import { AuthProvider, useAuth } from '../context/AuthContext';
 import { BrandingProvider } from '../context/BrandingContext';
 
 import Loading from '../components/Loading';
@@ -20,9 +21,76 @@ const FALLBACK_TENANT = {
     },
 };
 
+function AppRoutes({ activeTenant }) {
+    const { user, authLoading, login, logout } = useAuth();
+    const [authError, setAuthError] = useState(null);
+
+    const handleLogin = async (formData) => {
+        setAuthError(null);
+        try {
+            return await login(formData.email, formData.password);
+        } catch (err) {
+            setAuthError(
+                err?.response?.data?.message ||
+                err?.message ||
+                'Authentication failed. Please try again.'
+            );
+            return null;
+        }
+    };
+
+    const handleClearAuthError = () => {
+        setAuthError(null);
+    };
+
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route
+                    path="/login"
+                    element={
+                        !authLoading && user ? (
+                            <Navigate to="/dashboard" replace />
+                        ) : (
+                            <Login
+                                tenant={activeTenant}
+                                onSubmit={handleLogin}
+                                onClearAuthError={handleClearAuthError}
+                                authError={authError}
+                            />
+                        )
+                    }
+                />
+
+                <Route
+                    path="/dashboard"
+                    element={
+                        <ProtectedRoute>
+                            <Dashboard
+                                tenant={activeTenant}
+                                user={user}
+                                onLogout={logout}
+                            />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="*"
+                    element={
+                        <Navigate
+                            to={!authLoading && user ? '/dashboard' : '/login'}
+                            replace
+                        />
+                    }
+                />
+            </Routes>
+        </BrowserRouter>
+    );
+}
+
 export default function AppRouter() {
     const { tenant, loading, error } = useTenant();
-    const { user, tenantContext, authError, setAuthError, signIn, signUp, signOut } = useAuth();
 
     if (loading) {
         return <Loading />;
@@ -32,24 +100,7 @@ export default function AppRouter() {
         return <TenantNotFound status={error} />;
     }
 
-    const activeTenant = tenant || tenantContext || FALLBACK_TENANT;
-
-    const handleLogin = async (formData) => {
-        return await signIn(formData.email, formData.password, formData.subdomain);
-    };
-
-    const handleSignUp = async (formData) => {
-        return await signUp(
-            formData.name,
-            formData.email,
-            formData.password,
-            formData.subdomain
-        );
-    };
-
-    const handleClearAuthError = () => {
-        setAuthError(null);
-    };
+    const activeTenant = tenant || FALLBACK_TENANT;
 
     return (
         <BrandingProvider
@@ -57,49 +108,9 @@ export default function AppRouter() {
             companyName={activeTenant.companyName}
             logoUrl={activeTenant.branding?.logo}
         >
-            <BrowserRouter>
-                <Routes>
-                    <Route
-                        path="/login"
-                        element={
-                            user ? (
-                                <Navigate to="/dashboard" replace />
-                            ) : (
-                                <Login
-                                    tenant={activeTenant}
-                                    onSubmit={handleLogin}
-                                    onSignUp={handleSignUp}
-                                    onClearAuthError={handleClearAuthError}
-                                    authError={authError}
-                                />
-                            )
-                        }
-                    />
-
-                    <Route
-                        path="/dashboard"
-                        element={
-                            <ProtectedRoute user={user}>
-                                <Dashboard
-                                    tenant={activeTenant}
-                                    user={user}
-                                    onLogout={signOut}
-                                />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    <Route
-                        path="*"
-                        element={
-                            <Navigate
-                                to={user ? '/dashboard' : '/login'}
-                                replace
-                            />
-                        }
-                    />
-                </Routes>
-            </BrowserRouter>
+            <AuthProvider tenant={activeTenant}>
+                <AppRoutes activeTenant={activeTenant} />
+            </AuthProvider>
         </BrandingProvider>
     );
 }

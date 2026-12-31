@@ -1,0 +1,219 @@
+/* ==========================================================================
+   1. Theme Tokens, Animations & Box Sizing
+   ========================================================================== */
+.toast-viewport,
+.toast-viewport *,
+.toast-viewport *::before,
+.toast-viewport *::after {
+  box-sizing: border-box;
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(16px, -6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   2. Top-Right Stacked Viewport Container
+   ========================================================================== */
+.toast-viewport {
+  --toast-primary: var(--primary-color, #2563eb);
+  --toast-primary-ring: rgba(37, 99, 235, 0.22);
+  --toast-primary-ring: color-mix(
+    in srgb,
+    var(--toast-primary) 22%,
+    transparent
+  );
+
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(390px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   3. Toast Card Layout
+   ========================================================================== */
+.toast-notification {
+  --toast-accent: var(--toast-primary);
+  --toast-icon-bg: rgba(37, 99, 235, 0.1);
+  --toast-icon-bg: color-mix(in srgb, var(--toast-primary) 12%, #ffffff);
+
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.9375rem 1rem;
+  text-align: left;
+  color: #0f172a;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid var(--toast-accent);
+  border-radius: 12px;
+  box-shadow:
+    0 14px 30px -8px rgba(15, 23, 42, 0.16),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  animation: toast-slide-in 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.toast-notification:hover {
+  box-shadow:
+    0 18px 34px -8px rgba(15, 23, 42, 0.2),
+    0 6px 14px -4px rgba(15, 23, 42, 0.1);
+}
+
+/* Type variants */
+.toast-notification--success {
+  --toast-accent: #15803d;
+  --toast-icon-bg: #dcfce7;
+}
+
+.toast-notification--error {
+  --toast-accent: #dc2626;
+  --toast-icon-bg: #fee2e2;
+}
+
+.toast-notification--warning {
+  --toast-accent: #b45309;
+  --toast-icon-bg: #fef3c7;
+}
+
+.toast-notification--info {
+  --toast-accent: var(--toast-primary);
+  --toast-icon-bg: color-mix(in srgb, var(--toast-primary) 12%, #ffffff);
+}
+
+/* ==========================================================================
+   4. Icon, Typography & Close Button
+   ========================================================================== */
+.toast-notification__icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  color: var(--toast-accent);
+  background-color: var(--toast-icon-bg);
+  border-radius: 8px;
+}
+
+.toast-notification__icon {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.toast-notification__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.toast-notification__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.toast-notification__message {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.toast-notification__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.toast-notification__close:hover {
+  color: #0f172a;
+  background-color: #f1f5f9;
+}
+
+.toast-notification__close:focus-visible {
+  outline: 2px solid var(--toast-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--toast-primary-ring);
+}
+
+/* ==========================================================================
+   5. Responsive Breakpoints (Mobile 320px–767px)
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  .toast-viewport {
+    top: 0.75rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+    max-width: none;
+  }
+
+  .toast-notification {
+    padding: 0.875rem;
+    border-radius: 10px;
+  }
+
+  .toast-notification__close {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+/* ==========================================================================
+   6. Reduced Motion Accessibility
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .toast-notification {
+    animation: none;
+    transition: none;
+  }
+
+  .toast-notification__close {
+    transition: none;
+  }
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useBranding } from '../context/BrandingContext';
-import './ToastNotification.css';
+import './toast.css';
 
 const DEFAULT_PRIMARY_COLOR = '#2563eb';
 const DEFAULT_DURATION_MS = 3000;

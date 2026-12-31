@@ -22,11 +22,15 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 0.875rem 1.5rem;
   background-color: var(--branding-surface-bg);
   border-top: 3px solid var(--branding-primary-color);
   border-bottom: 1px solid var(--branding-border-color);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  overflow-x: hidden;
 }
 
 .branding-header__brand {
@@ -109,7 +113,7 @@
   color: var(--branding-primary-hover);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767.98px) {
   .branding-header {
     padding: 0.75rem 1rem;
     gap: 0.75rem;
@@ -133,7 +137,15 @@
 
   .branding-header__actions {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .branding-header__actions a,
+  .branding-header__actions svg {
+    transition: none;
   }
 }
 

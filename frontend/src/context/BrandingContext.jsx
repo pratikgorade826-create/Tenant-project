@@ -6,6 +6,8 @@ const DEFAULT_PRIMARY_COLOR = '#2563eb';
 const THEME_PRESETS = {
   blue: '#2563eb',
   green: '#15803d',
+  purple: '#7c3aed',
+  orange: '#c2410c',
 };
 
 const BrandingContext = createContext({
@@ -43,6 +45,12 @@ function resolveThemeName(primaryColor, theme) {
     }
     if (normalized === 'green' || normalized === THEME_PRESETS.green) {
       return 'green';
+    }
+    if (normalized === 'purple' || normalized === THEME_PRESETS.purple) {
+      return 'purple';
+    }
+    if (normalized === 'orange' || normalized === THEME_PRESETS.orange) {
+      return 'orange';
     }
   }
   return 'custom';

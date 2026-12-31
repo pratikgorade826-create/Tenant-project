@@ -7,6 +7,8 @@ const DEFAULT_PRIMARY_COLOR = '#2563eb';
 const THEME_PRESETS = {
   blue: '#2563eb',
   green: '#15803d',
+  purple: '#7c3aed',
+  orange: '#c2410c',
 };
 
 function resolveThemeColor(primaryColor, theme) {

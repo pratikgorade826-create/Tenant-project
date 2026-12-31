@@ -337,10 +337,10 @@
 }
 
 .record-form__button--save:disabled {
-  background-color: #94a3b8;
-  color: #f8fafc;
+  background-color: #64748b;
+  color: #ffffff;
   cursor: not-allowed;
-  opacity: 0.75;
+  opacity: 1;
   box-shadow: none;
   transform: none;
 }
@@ -372,11 +372,15 @@
 
 @media (max-width: 767.98px) {
   .record-form-card {
-    border-radius: 12px;
+    max-width: 100%;
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    border-radius: 14px;
   }
 
   .record-form-card__header {
-    padding: 1.25rem 1.25rem 1rem;
+    flex-wrap: wrap;
+    padding: 1.125rem 1.125rem 0.875rem;
   }
 
   .record-form-card__title {
@@ -384,7 +388,7 @@
   }
 
   .record-form__body {
-    padding: 1.25rem;
+    padding: 1.125rem;
     gap: 1rem;
   }
 
@@ -395,19 +399,35 @@
   .record-form__input,
   .record-form__textarea,
   .record-form__select {
+    min-height: 46px;
     font-size: 1rem;
+  }
+
+  .record-form__priority-group {
+    gap: 0.5rem;
+  }
+
+  .record-form__priority-option {
+    min-height: 44px;
+    padding: 0.5rem;
   }
 
   .record-form__footer {
     flex-direction: column-reverse;
     align-items: stretch;
-    padding: 1rem 1.25rem 1.25rem;
+    padding: 1rem 1.125rem 1.25rem;
   }
 
   .record-form__button {
     width: 100%;
     min-height: 46px;
     font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .record-form__priority-group {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -423,8 +443,8 @@
     transition: none;
   }
 
-  .record-form__button--save:hover,
-  .record-form__button:active {
+  .record-form__button--save:hover:not(:disabled),
+  .record-form__button:active:not(:disabled) {
     transform: none;
   }
 }

@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: tenantos-mongo
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - tenantos_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval \"db.adminCommand('ping').ok\" | grep 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tenantos-api
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "${PORT:-5000}:5000"
+    stop_grace_period: 15s
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 5000
+      MONGO_URI: ${MONGO_DOCKER_URI:-mongodb://mongo:27017/tenantos_master}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your env file or shell before starting}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      BASE_DOMAIN: ${BASE_DOMAIN:-localhost}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      RATE_LIMIT_API_MAX: ${RATE_LIMIT_API_MAX:-300}
+      RATE_LIMIT_AUTH_MAX: ${RATE_LIMIT_AUTH_MAX:-60}
+
+volumes:
+  tenantos_mongo_data:

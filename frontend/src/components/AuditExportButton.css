@@ -1,0 +1,226 @@
+/* ==========================================================================
+   1. Theme Tokens, Keyframes & Box Sizing
+   ========================================================================== */
+.audit-export-control,
+.audit-export-control *,
+.audit-export-btn,
+.audit-export-btn * {
+  box-sizing: border-box;
+}
+
+@keyframes audit-export-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   2. Optional Format Selector Group
+   ========================================================================== */
+.audit-export-control {
+  --export-primary: var(--primary-color, #2563eb);
+  --export-primary-hover: #1d4ed8;
+  --export-primary-hover: color-mix(
+    in srgb,
+    var(--export-primary) 84%,
+    #000000
+  );
+  --export-primary-ring: rgba(37, 99, 235, 0.22);
+  --export-primary-ring: color-mix(
+    in srgb,
+    var(--export-primary) 22%,
+    transparent
+  );
+
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.audit-export-control__select {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0f172a;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.audit-export-control__select:hover:not(:disabled) {
+  border-color: var(--export-primary);
+}
+
+.audit-export-control__select:focus-visible {
+  outline: 2px solid var(--export-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--export-primary-ring);
+}
+
+.audit-export-control__select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   3. Primary Export Button & Interactive States
+   ========================================================================== */
+.audit-export-btn {
+  --export-primary: var(--primary-color, #2563eb);
+  --export-primary-hover: #1d4ed8;
+  --export-primary-hover: color-mix(
+    in srgb,
+    var(--export-primary) 84%,
+    #000000
+  );
+  --export-primary-ring: rgba(37, 99, 235, 0.22);
+  --export-primary-ring: color-mix(
+    in srgb,
+    var(--export-primary) 22%,
+    transparent
+  );
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.625rem 1.125rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ffffff;
+  background-color: var(--export-primary);
+  border: 1px solid var(--export-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    opacity 220ms ease;
+}
+
+.audit-export-btn:hover:not(:disabled) {
+  background-color: var(--export-primary-hover);
+  border-color: var(--export-primary-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 14px -4px var(--export-primary-ring),
+    0 2px 6px -2px rgba(15, 23, 42, 0.12);
+}
+
+.audit-export-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.12);
+}
+
+.audit-export-btn:focus-visible {
+  outline: 2px solid var(--export-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--export-primary-ring);
+}
+
+.audit-export-btn:disabled {
+  color: #ffffff;
+  background-color: #64748b;
+  border-color: #64748b;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.audit-export-btn--loading:disabled {
+  opacity: 0.92;
+}
+
+/* ==========================================================================
+   4. Icon, Spinner & Format Badge
+   ========================================================================== */
+.audit-export-btn__icon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.audit-export-btn__spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: audit-export-spin 700ms linear infinite;
+}
+
+.audit-export-btn__label {
+  white-space: nowrap;
+}
+
+.audit-export-btn__format {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.4375rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. Responsive Breakpoints (Mobile < 768px)
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  .audit-export-control {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .audit-export-control__select,
+  .audit-export-btn {
+    width: 100%;
+    min-height: 46px;
+    font-size: 0.9375rem;
+  }
+}
+
+/* ==========================================================================
+   6. Reduced Motion Accessibility
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .audit-export-control__select,
+  .audit-export-btn {
+    transition: none;
+  }
+
+  .audit-export-btn:hover:not(:disabled),
+  .audit-export-btn:active:not(:disabled) {
+    transform: none;
+  }
+
+  .audit-export-btn__spinner {
+    animation: none;
+    border-color: rgba(255, 255, 255, 0.65);
+    border-top-color: #ffffff;
+  }
+}

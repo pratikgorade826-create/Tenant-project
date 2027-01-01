@@ -215,6 +215,8 @@ export function LandingPage({
   primaryColor,
   onGetStarted,
   onLearnMore,
+  onCreateTenant,
+  onRequestDemo,
   className = '',
 }) {
   const branding = useBranding();
@@ -225,6 +227,7 @@ export function LandingPage({
   const benefitsTitleId = useId();
   const stepsTitleId = useId();
   const testimonialsTitleId = useId();
+  const ctaTitleId = useId();
   const mobileMenuId = useId();
 
   const resolvedBrandName =
@@ -253,6 +256,27 @@ export function LandingPage({
       return;
     }
     const target = document.getElementById('features');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleCreateTenant = () => {
+    if (typeof onCreateTenant === 'function') {
+      onCreateTenant();
+      return;
+    }
+    if (typeof onGetStarted === 'function') {
+      onGetStarted();
+    }
+  };
+
+  const handleRequestDemo = () => {
+    if (typeof onRequestDemo === 'function') {
+      onRequestDemo();
+      return;
+    }
+    const target = document.getElementById('how-it-works');
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' });
     }
@@ -563,6 +587,44 @@ export function LandingPage({
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section
+          className="landing-section landing-cta-section"
+          aria-labelledby={ctaTitleId}
+        >
+          <div className="landing-container">
+            <div className="landing-cta-card">
+              <div className="landing-cta-card__content">
+                <span className="landing-eyebrow">Tenant Onboarding</span>
+                <h2 id={ctaTitleId} className="landing-cta-card__title">
+                  Ready to Get Started?
+                </h2>
+                <p className="landing-cta-card__description">
+                  Create your organization&apos;s dedicated tenant workspace in
+                  minutes with isolated data, custom branding, and built-in role
+                  permissions.
+                </p>
+              </div>
+
+              <div className="landing-cta-card__actions">
+                <button
+                  type="button"
+                  className="landing-btn landing-btn--primary"
+                  onClick={handleCreateTenant}
+                >
+                  Create Tenant
+                </button>
+                <button
+                  type="button"
+                  className="landing-btn landing-btn--secondary"
+                  onClick={handleRequestDemo}
+                >
+                  Request Demo
+                </button>
+              </div>
+            </div>
           </div>
         </section>
       </main>

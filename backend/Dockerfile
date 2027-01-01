@@ -13,3 +13,7 @@ ENV NODE_ENV=production
 EXPOSE 5000
 
 CMD ["node", "server.js"]
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/pratik

@@ -1,4 +1,3 @@
-
 const { loadBackendEnv } = require('../config/env');
 
 loadBackendEnv();
@@ -15,12 +14,26 @@ const Tenant = require('../models/Tenant');
 
         await Tenant.syncIndexes();
 
-        console.log(
-            '[INDEX] Tenant master indexes synced:',
-            await Tenant.collection.indexes()
-        );
+        const indexes = await Tenant.collection.indexes();
+
+        console.log('\n========== MONGODB INDEX AUDIT ==========');
+        console.log('Database:', mongoose.connection.name);
+        console.log('Collection:', Tenant.collection.name);
+        console.log('Audit date:', new Date().toISOString());
+        console.log('Total indexes:', indexes.length);
+
+        indexes.forEach((index, position) => {
+            console.log(`\nIndex ${position + 1}`);
+            console.log('Name:', index.name);
+            console.log('Keys:', JSON.stringify(index.key));
+            console.log('Unique:', index.unique || false);
+            console.log('Sparse:', index.sparse || false);
+        });
+
+        console.log('\n[INDEX] Launch audit completed successfully.');
+        console.log('=========================================\n');
     } catch (error) {
-        console.error('[INDEX] Verification failed:', error.message);
+        console.error('[INDEX] Audit failed:', error.message);
         process.exitCode = 1;
     } finally {
         await mongoose.disconnect();

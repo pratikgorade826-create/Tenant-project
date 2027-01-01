@@ -499,6 +499,10 @@
     gap: 0.625rem;
   }
 
+  .record-card__footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .record-card__footer--with-delete {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -508,13 +512,31 @@
   }
 
   .record-card__button {
-    min-height: 44px;
+    min-height: 46px;
     font-size: 0.9375rem;
   }
 
+  .record-delete-dialog__backdrop {
+    padding: 0.75rem;
+    align-items: flex-end;
+  }
+
   .record-delete-dialog {
+    max-width: 100%;
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
     padding: 1.25rem;
     border-radius: 14px;
+  }
+
+  .record-delete-dialog__icon-badge {
+    width: 2.375rem;
+    height: 2.375rem;
+  }
+
+  .record-delete-dialog__icon {
+    width: 18px;
+    height: 18px;
   }
 
   .record-delete-dialog__footer {
@@ -524,7 +546,18 @@
 
   .record-delete-dialog__button {
     width: 100%;
-    min-height: 44px;
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 420px) {
+  .record-card__meta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .record-card__footer--with-delete {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

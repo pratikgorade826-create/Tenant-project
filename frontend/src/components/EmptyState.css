@@ -147,36 +147,39 @@
 }
 
 /* ==========================================================================
-   5. Responsive Breakpoints
+   5. Responsive Breakpoints (Mobile 320px–767px)
    ========================================================================== */
-@media (max-width: 640px) {
+@media (max-width: 767.98px) {
   .empty-state {
-    padding: 2.25rem 1.25rem;
+    padding: 2rem 1.125rem;
     border-radius: 14px;
   }
 
   .empty-state__illustration {
-    width: 64px;
-    height: 64px;
+    width: 60px;
+    height: 60px;
     margin-bottom: 1rem;
   }
 
   .empty-state__icon {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.625rem;
+    height: 1.625rem;
   }
 
   .empty-state__title {
     font-size: 1.125rem;
+    overflow-wrap: anywhere;
   }
 
   .empty-state__description {
     font-size: 0.875rem;
+    overflow-wrap: anywhere;
   }
 
   .empty-state__actions,
   .empty-state__action {
     width: 100%;
+    min-height: 46px;
   }
 }
 

@@ -401,35 +401,51 @@
   }
 
   .add-item-modal__header {
-    padding: 1.25rem 1.25rem 0.875rem;
+    padding: 1.125rem 1.125rem 0.875rem;
   }
 
   .add-item-modal__title {
     font-size: 1.125rem;
   }
 
+  .add-item-modal__close {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
   .add-item-modal__body {
-    padding: 1rem 1.25rem;
+    padding: 1rem 1.125rem;
     gap: 1rem;
   }
 
   .add-item-modal__input,
   .add-item-modal__textarea,
   .add-item-modal__select {
-    min-height: 44px;
+    min-height: 46px;
     font-size: 1rem;
+  }
+
+  .add-item-modal__priority-option {
+    min-height: 44px;
+    padding: 0.5rem;
   }
 
   .add-item-modal__footer {
     flex-direction: column-reverse;
     align-items: stretch;
-    padding: 0.875rem 1.25rem 1.25rem;
+    padding: 0.875rem 1.125rem 1.25rem;
   }
 
   .add-item-modal__button {
     width: 100%;
     min-height: 46px;
     font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .add-item-modal__priority-group {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

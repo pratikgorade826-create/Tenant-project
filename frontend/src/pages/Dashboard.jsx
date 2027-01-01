@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import Navbar from '../components/Navbar';
 import WorkspaceCard from '../components/WorkspaceCard';
 import RecordList from '../components/RecordList';
@@ -256,6 +256,31 @@ export function Dashboard({
   const [viewingRecord, setViewingRecord] = useState(null);
   const [editingRecord, setEditingRecord] = useState(null);
 
+  const isRecordDialogOpen = Boolean(viewingRecord || editingRecord);
+
+  useEffect(() => {
+    if (!isRecordDialogOpen) {
+      return undefined;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setViewingRecord(null);
+        setEditingRecord(null);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isRecordDialogOpen]);
+
   const handleOpenWorkspace = useCallback((workspace) => {
     setSelectedWorkspaceMessage(
       `Opened workspace: ${workspace?.title || 'Untitled Workspace'}`
@@ -485,6 +510,11 @@ export function Dashboard({
             role="dialog"
             aria-modal="true"
             aria-labelledby="dashboard-record-view-title"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                setViewingRecord(null);
+              }
+            }}
           >
             <div className="dashboard__modal">
               <div className="dashboard__modal-header">
@@ -534,6 +564,11 @@ export function Dashboard({
             role="dialog"
             aria-modal="true"
             aria-label="Edit Record"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                setEditingRecord(null);
+              }
+            }}
           >
             <RecordForm
               initialData={editingRecord}

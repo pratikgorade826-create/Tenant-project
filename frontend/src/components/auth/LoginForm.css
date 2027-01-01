@@ -289,9 +289,10 @@
 }
 
 .login-form__submit:disabled {
+  color: #ffffff;
   background-color: #64748b;
   cursor: not-allowed;
-  opacity: 0.85;
+  opacity: 1;
   transform: none;
   box-shadow: none;
 }
@@ -402,6 +403,7 @@
 .login-demo__card:focus-visible {
   outline: 2px solid var(--demo-accent);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--demo-accent) 20%, transparent);
 }
 
 .login-demo__card:disabled {
@@ -477,7 +479,11 @@
 
 @media (max-width: 480px) {
   .login-demo__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-demo__card {
+    min-height: 44px;
   }
 }
 

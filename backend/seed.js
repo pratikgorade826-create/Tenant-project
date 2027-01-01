@@ -2,7 +2,7 @@ const { loadBackendEnv, validateBackendEnv } = require('./config/env');
 loadBackendEnv();
 
 const mongoose = require('mongoose');
-const connectDB = require('./config/db');
+const { connectDB } = require('./config/db');
 const Tenant = require('./models/Tenant');
 const bcrypt = require('bcryptjs');
 const { getTenantDb } = require('./config/tenantDbManager');

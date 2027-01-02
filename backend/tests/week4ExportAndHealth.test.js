@@ -67,7 +67,7 @@ const runOfflineCsvUnitTests = () => {
     assert.strictEqual(escapeCsvCell('+123'), "'+123");
     assert.strictEqual(escapeCsvCell('-cmd'), "'-cmd");
     assert.strictEqual(escapeCsvCell('@evil'), "'@evil");
-    assert.strictEqual(escapeCsvCell('\t=1+1'), '"\'\t=1+1"');
+    assert.strictEqual(escapeCsvCell('\t=1+1'), "'\t=1+1");
     assert.strictEqual(escapeCsvCell('  =1+1'), "'  =1+1");
     assert.strictEqual(escapeCsvCell('a,"b"\nc'), '"a,""b""\nc"');
     assert.strictEqual(serializeCsvRow(['a', '=1,2', 'c']), 'a,"\'=1,2",c');

@@ -3,12 +3,8 @@ const { loadBackendEnv, validateBackendEnv, getAllowedOrigins } = require('./con
 loadBackendEnv();
 const express = require('express');
 const cors = require('cors');
-<<<<<<< HEAD
 const mongoose = require('mongoose');
-const connectDB = require('./config/db');
-=======
 const { connectDB } = require('./config/db');
->>>>>>> 4faa4814f4db8994677a308c0082f01824c6856b
 const tenantContextRoutes = require('./routes/tenantContextRoutes');
 const tenantDashboardRoutes = require('./routes/tenantDashboardRoutes');
 const tenantRecordRoutes = require('./routes/tenantRecordRoutes');

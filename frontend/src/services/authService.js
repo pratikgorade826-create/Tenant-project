@@ -86,6 +86,16 @@ const handleAuthResponseError = (error, subdomain) => {
         requestUrl.includes('/auth/register') ||
         requestUrl.includes('/admin/tenants');
 
+    if (status === 429) {
+        const rateLimitError = new Error(
+            error.response?.data?.message ||
+            'Too many requests. Please wait a moment and try again.'
+        );
+        rateLimitError.status = 429;
+        rateLimitError.response = error.response;
+        return Promise.reject(rateLimitError);
+    }
+
     if ((status === 401 || status === 403) && !isPublicOrAuthRequest) {
         const activeSubdomain = getActiveSubdomain();
         const targetSubdomain =
